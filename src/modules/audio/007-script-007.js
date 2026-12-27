@@ -1,0 +1,1 @@
+try{var h=String(localStorage.getItem('glen_uiTheme')||'').replace('#','');if(/^[0-9a-f]{6}$/i.test(h)){var n=parseInt(h,16);document.documentElement.style.setProperty('--uiA',(n>>16&255)+','+(n>>8&255)+','+(n&255))}}catch(e){}

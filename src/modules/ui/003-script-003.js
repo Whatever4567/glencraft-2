@@ -1,0 +1,1 @@
+if(window.__noLogo1376)document.documentElement.classList.add('noLogo1376');

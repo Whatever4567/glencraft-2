@@ -1,0 +1,13 @@
+{
+  "name": "glencraft-2",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Glencraft 2 \u2014 Clean modular browser build",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  }
+}

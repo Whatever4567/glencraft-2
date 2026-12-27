@@ -1,0 +1,73 @@
+{
+ "sourceScripts": 346,
+ "keptScripts": 336,
+ "dropped": [
+  {
+   "n": 19,
+   "id": "glx-skplayer",
+   "bytes": 3037,
+   "head": "/* GLX-SKPLAYER (v1.2.307, Skulpter): the kilted Highlander keeps Grook's v3.2 body, but gets back t"
+  },
+  {
+   "n": 67,
+   "id": "",
+   "bytes": 27282,
+   "head": "/* ===================== GLX-GRASS1435 (t1435): real 3D grass on top of grass blocks. Dense clumps o"
+  },
+  {
+   "n": 99,
+   "id": "glx-chunkSlice1470",
+   "bytes": 12033,
+   "head": "/* ===================== GLX-CHUNKSLICE1470 (v1.2.261): new land never freezes the game. Before: fou"
+  },
+  {
+   "n": 122,
+   "id": "glx-world-motion-ani-336",
+   "bytes": 13694,
+   "head": "/* GLX-WORLD-MOTION-ANI-336 (Round-3 Polish): Expressive 3rd-person banking lean, landing knee cushi"
+  },
+  {
+   "n": 131,
+   "id": "glx-theme-v5",
+   "bytes": 2052,
+   "head": "/* GLX-THEMEV5 (v1.2.339): song 1 plays the v5 studio master built directly from Frankie's original "
+  },
+  {
+   "n": 132,
+   "id": "glx-theme-v10",
+   "bytes": 1951,
+   "head": "/* GLX-THEMEV10 (v1.2.357): song 1 plays Muzic's Theme v10 studio master (music/main-warm/01_glencra"
+  },
+  {
+   "n": 133,
+   "id": "glx-theme-v12",
+   "bytes": 2062,
+   "head": "/* GLX-THEMEV12 (v1.2.366): song 1 plays Muzic's Theme v12 master, built on Frankie's original recor"
+  },
+  {
+   "n": 173,
+   "id": "glx-wildlife-ani-335",
+   "bytes": 8157,
+   "head": "/* GLX-WILDLIFE-ANI-335 (v1.2.336): Species-distinct walk, graze, prowl, soar, and cave-bat animatio"
+  },
+  {
+   "n": 175,
+   "id": "glx-living-world-ani-335",
+   "bytes": 12495,
+   "head": "/* GLX-LIVING-WORLD-ANI-335 (v1.2.336): Next-level living animations for companion wolf/dog, farm an"
+  },
+  {
+   "n": 199,
+   "id": "glx-env-motion-338",
+   "bytes": 24845,
+   "head": "/* GLX-ENV-MOTION-338 (Animations): 60fps Environment, Torch Flame and Deep-Cave Living Motion pack."
+  }
+ ],
+ "albumRemovedBytes": 13715,
+ "textures": 199,
+ "textureBytes": 19132227,
+ "copiedAssets": 329,
+ "skippedAssets": 959,
+ "skippedBytes": 495611413,
+ "copiedBytes": 700735599
+}

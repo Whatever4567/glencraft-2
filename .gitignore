@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+qa/
+tools/probe*.mjs
+tools/__pycache__/

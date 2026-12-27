@@ -1,0 +1,2354 @@
+[
+ {
+  "n": 1,
+  "id": "",
+  "file": "modules/audio/001-script-001.js",
+  "folder": "audio",
+  "bytes": 1954
+ },
+ {
+  "n": 2,
+  "id": "glx-mainost-early",
+  "file": "modules/perf/002-glx-mainost-early.js",
+  "folder": "perf",
+  "bytes": 1102
+ },
+ {
+  "n": 3,
+  "id": "",
+  "file": "modules/ui/003-script-003.js",
+  "folder": "ui",
+  "bytes": 76
+ },
+ {
+  "n": 4,
+  "id": "",
+  "file": "modules/ui/004-script-004.js",
+  "folder": "ui",
+  "bytes": 180
+ },
+ {
+  "n": 5,
+  "id": "",
+  "file": "modules/world/005-script-005.js",
+  "folder": "world",
+  "bytes": 3260
+ },
+ {
+  "n": 6,
+  "id": "",
+  "file": "modules/core/006-script-006.js",
+  "folder": "core",
+  "bytes": 10490
+ },
+ {
+  "n": 7,
+  "id": "",
+  "file": "modules/audio/007-script-007.js",
+  "folder": "audio",
+  "bytes": 227
+ },
+ {
+  "n": 8,
+  "id": "",
+  "file": "modules/ui/008-script-008.js",
+  "folder": "ui",
+  "bytes": 3794
+ },
+ {
+  "n": 9,
+  "id": "glx-gta-pick-boot",
+  "file": "modules/core/009-glx-gta-pick-boot.js",
+  "folder": "core",
+  "bytes": 74
+ },
+ {
+  "n": 10,
+  "id": "glx-instant-icons-audio-346",
+  "file": "modules/audio/010-glx-instant-icons-audio-346.js",
+  "folder": "audio",
+  "bytes": 20125
+ },
+ {
+  "n": 11,
+  "id": "glx-boot-cover-374",
+  "file": "modules/ui/011-glx-boot-cover-374.js",
+  "folder": "ui",
+  "bytes": 1200
+ },
+ {
+  "n": 12,
+  "id": "glx-pnfix",
+  "file": "modules/ui/012-glx-pnfix.js",
+  "folder": "ui",
+  "bytes": 3808
+ },
+ {
+  "n": 13,
+  "id": "",
+  "file": "modules/core/013-script-013.js",
+  "folder": "core",
+  "bytes": 603445
+ },
+ {
+  "n": 14,
+  "id": "glx-assetFix1468",
+  "file": "modules/core/014-glx-assetFix1468.js",
+  "folder": "core",
+  "bytes": 4575
+ },
+ {
+  "n": 15,
+  "id": "",
+  "file": "modules/core/015-script-015.js",
+  "folder": "core",
+  "bytes": 6034142
+ },
+ {
+  "n": 16,
+  "id": "",
+  "file": "modules/ui/016-script-016.js",
+  "folder": "ui",
+  "bytes": 350729
+ },
+ {
+  "n": 17,
+  "id": "glx-mdlphonenear",
+  "file": "modules/player/017-glx-mdlphonenear.js",
+  "folder": "player",
+  "bytes": 4649
+ },
+ {
+  "n": 18,
+  "id": "glx-buffplayer",
+  "file": "modules/player/018-glx-buffplayer.js",
+  "folder": "player",
+  "bytes": 29944
+ },
+ {
+  "n": 20,
+  "id": "glx-ktx2player",
+  "file": "modules/player/020-glx-ktx2player.js",
+  "folder": "player",
+  "bytes": 14438
+ },
+ {
+  "n": 21,
+  "id": "",
+  "file": "modules/player/021-script-021.js",
+  "folder": "player",
+  "bytes": 1323836
+ },
+ {
+  "n": 22,
+  "id": "glx-aihighlander",
+  "file": "modules/player/022-glx-aihighlander.js",
+  "folder": "player",
+  "bytes": 7660
+ },
+ {
+  "n": 23,
+  "id": "",
+  "file": "modules/world/023-script-023.js",
+  "folder": "world",
+  "bytes": 267453
+ },
+ {
+  "n": 24,
+  "id": "glx-terr1560",
+  "file": "modules/world/024-glx-terr1560.js",
+  "folder": "world",
+  "bytes": 8442
+ },
+ {
+  "n": 25,
+  "id": "",
+  "file": "modules/perf/025-script-025.js",
+  "folder": "perf",
+  "bytes": 9206
+ },
+ {
+  "n": 26,
+  "id": "",
+  "file": "modules/world/026-script-026.js",
+  "folder": "world",
+  "bytes": 31852
+ },
+ {
+  "n": 27,
+  "id": "",
+  "file": "modules/world/027-script-027.js",
+  "folder": "world",
+  "bytes": 1127
+ },
+ {
+  "n": 28,
+  "id": "",
+  "file": "modules/mobs/028-script-028.js",
+  "folder": "mobs",
+  "bytes": 37606
+ },
+ {
+  "n": 29,
+  "id": "",
+  "file": "modules/world/029-script-029.js",
+  "folder": "world",
+  "bytes": 11020
+ },
+ {
+  "n": 30,
+  "id": "",
+  "file": "modules/world/030-script-030.js",
+  "folder": "world",
+  "bytes": 3711
+ },
+ {
+  "n": 31,
+  "id": "",
+  "file": "modules/perf/031-script-031.js",
+  "folder": "perf",
+  "bytes": 49507
+ },
+ {
+  "n": 32,
+  "id": "",
+  "file": "modules/core/032-script-032.js",
+  "folder": "core",
+  "bytes": 3666
+ },
+ {
+  "n": 33,
+  "id": "",
+  "file": "modules/core/033-script-033.js",
+  "folder": "core",
+  "bytes": 4171
+ },
+ {
+  "n": 34,
+  "id": "",
+  "file": "modules/world/034-script-034.js",
+  "folder": "world",
+  "bytes": 13236
+ },
+ {
+  "n": 35,
+  "id": "glx-map1357",
+  "file": "modules/ui/035-glx-map1357.js",
+  "folder": "ui",
+  "bytes": 49073
+ },
+ {
+  "n": 36,
+  "id": "glx-fp1347",
+  "file": "modules/ui/036-glx-fp1347.js",
+  "folder": "ui",
+  "bytes": 66642
+ },
+ {
+  "n": 37,
+  "id": "glx-pmag1359",
+  "file": "modules/core/037-glx-pmag1359.js",
+  "folder": "core",
+  "bytes": 51039
+ },
+ {
+  "n": 38,
+  "id": "glx-phand1360",
+  "file": "modules/player/038-glx-phand1360.js",
+  "folder": "player",
+  "bytes": 4209
+ },
+ {
+  "n": 39,
+  "id": "glx-cave1366",
+  "file": "modules/world/039-glx-cave1366.js",
+  "folder": "world",
+  "bytes": 39447
+ },
+ {
+  "n": 40,
+  "id": "glx-sky1371",
+  "file": "modules/world/040-glx-sky1371.js",
+  "folder": "world",
+  "bytes": 2285
+ },
+ {
+  "n": 41,
+  "id": "glx-logo1376",
+  "file": "modules/perf/041-glx-logo1376.js",
+  "folder": "perf",
+  "bytes": 839
+ },
+ {
+  "n": 42,
+  "id": "glx-menu1377",
+  "file": "modules/audio/042-glx-menu1377.js",
+  "folder": "audio",
+  "bytes": 4321
+ },
+ {
+  "n": 43,
+  "id": "glx-mainost",
+  "file": "modules/audio/043-glx-mainost.js",
+  "folder": "audio",
+  "bytes": 21677
+ },
+ {
+  "n": 44,
+  "id": "glx-bird1377",
+  "file": "modules/audio/044-glx-bird1377.js",
+  "folder": "audio",
+  "bytes": 7821
+ },
+ {
+  "n": 45,
+  "id": "glx-arm1373",
+  "file": "modules/player/045-glx-arm1373.js",
+  "folder": "player",
+  "bytes": 7415
+ },
+ {
+  "n": 46,
+  "id": "glx-erupt1379",
+  "file": "modules/world/046-glx-erupt1379.js",
+  "folder": "world",
+  "bytes": 37625
+ },
+ {
+  "n": 47,
+  "id": "glx-arm1380",
+  "file": "modules/player/047-glx-arm1380.js",
+  "folder": "player",
+  "bytes": 8814
+ },
+ {
+  "n": 48,
+  "id": "glx-arm1389",
+  "file": "modules/player/048-glx-arm1389.js",
+  "folder": "player",
+  "bytes": 5207
+ },
+ {
+  "n": 49,
+  "id": "glx-arm1390",
+  "file": "modules/player/049-glx-arm1390.js",
+  "folder": "player",
+  "bytes": 4712
+ },
+ {
+  "n": 50,
+  "id": "glx-skhands",
+  "file": "modules/player/050-glx-skhands.js",
+  "folder": "player",
+  "bytes": 16919
+ },
+ {
+  "n": 51,
+  "id": "glx-tex1393",
+  "file": "modules/core/051-glx-tex1393.js",
+  "folder": "core",
+  "bytes": 4528
+ },
+ {
+  "n": 52,
+  "id": "glx-rifle1392",
+  "file": "modules/core/052-glx-rifle1392.js",
+  "folder": "core",
+  "bytes": 6895
+ },
+ {
+  "n": 53,
+  "id": "glx-menuAmb1438",
+  "file": "modules/audio/053-glx-menuAmb1438.js",
+  "folder": "audio",
+  "bytes": 2269
+ },
+ {
+  "n": 54,
+  "id": "glx-uiSfx1439",
+  "file": "modules/audio/054-glx-uiSfx1439.js",
+  "folder": "audio",
+  "bytes": 8256
+ },
+ {
+  "n": 55,
+  "id": "glx-menuBird1397",
+  "file": "modules/audio/055-glx-menuBird1397.js",
+  "folder": "audio",
+  "bytes": 2804
+ },
+ {
+  "n": 56,
+  "id": "glx-tex1403",
+  "file": "modules/ui/056-glx-tex1403.js",
+  "folder": "ui",
+  "bytes": 7163
+ },
+ {
+  "n": 57,
+  "id": "glx-rifle1404",
+  "file": "modules/core/057-glx-rifle1404.js",
+  "folder": "core",
+  "bytes": 6822
+ },
+ {
+  "n": 58,
+  "id": "",
+  "file": "modules/world/058-script-058.js",
+  "folder": "world",
+  "bytes": 65352
+ },
+ {
+  "n": 59,
+  "id": "",
+  "file": "modules/world/059-script-059.js",
+  "folder": "world",
+  "bytes": 2435
+ },
+ {
+  "n": 60,
+  "id": "",
+  "file": "modules/world/060-script-060.js",
+  "folder": "world",
+  "bytes": 25950
+ },
+ {
+  "n": 61,
+  "id": "glx-fps1414",
+  "file": "modules/perf/061-glx-fps1414.js",
+  "folder": "perf",
+  "bytes": 2452
+ },
+ {
+  "n": 62,
+  "id": "",
+  "file": "modules/world/062-script-062.js",
+  "folder": "world",
+  "bytes": 10182
+ },
+ {
+  "n": 63,
+  "id": "",
+  "file": "modules/world/063-script-063.js",
+  "folder": "world",
+  "bytes": 4004
+ },
+ {
+  "n": 64,
+  "id": "",
+  "file": "modules/core/064-script-064.js",
+  "folder": "core",
+  "bytes": 6983
+ },
+ {
+  "n": 65,
+  "id": "",
+  "file": "modules/castles/065-script-065.js",
+  "folder": "castles",
+  "bytes": 143764
+ },
+ {
+  "n": 66,
+  "id": "",
+  "file": "modules/core/066-script-066.js",
+  "folder": "core",
+  "bytes": 11713
+ },
+ {
+  "n": 68,
+  "id": "",
+  "file": "modules/castles/068-script-068.js",
+  "folder": "castles",
+  "bytes": 6744
+ },
+ {
+  "n": 69,
+  "id": "glx-terr1441",
+  "file": "modules/core/069-glx-terr1441.js",
+  "folder": "core",
+  "bytes": 3790
+ },
+ {
+  "n": 70,
+  "id": "glx-tex1470",
+  "file": "modules/ui/070-glx-tex1470.js",
+  "folder": "ui",
+  "bytes": 9441
+ },
+ {
+  "n": 71,
+  "id": "glx-texf1470",
+  "file": "modules/player/071-glx-texf1470.js",
+  "folder": "player",
+  "bytes": 4088
+ },
+ {
+  "n": 72,
+  "id": "glx-tex1472",
+  "file": "modules/ui/072-glx-tex1472.js",
+  "folder": "ui",
+  "bytes": 10172
+ },
+ {
+  "n": 73,
+  "id": "glx-usertex1478",
+  "file": "modules/castles/073-glx-usertex1478.js",
+  "folder": "castles",
+  "bytes": 12690
+ },
+ {
+  "n": 74,
+  "id": "glx-part1461",
+  "file": "modules/core/074-glx-part1461.js",
+  "folder": "core",
+  "bytes": 7379
+ },
+ {
+  "n": 75,
+  "id": "glx-blockfx",
+  "file": "modules/player/075-glx-blockfx.js",
+  "folder": "player",
+  "bytes": 19289
+ },
+ {
+  "n": 76,
+  "id": "glx-texsweep1",
+  "file": "modules/ui/076-glx-texsweep1.js",
+  "folder": "ui",
+  "bytes": 11761
+ },
+ {
+  "n": 77,
+  "id": "glx-texsweep2",
+  "file": "modules/ui/077-glx-texsweep2.js",
+  "folder": "ui",
+  "bytes": 11803
+ },
+ {
+  "n": 78,
+  "id": "glx-texsweep3",
+  "file": "modules/ui/078-glx-texsweep3.js",
+  "folder": "ui",
+  "bytes": 11950
+ },
+ {
+  "n": 79,
+  "id": "glx-leaf1462",
+  "file": "modules/audio/079-glx-leaf1462.js",
+  "folder": "audio",
+  "bytes": 9634
+ },
+ {
+  "n": 80,
+  "id": "glx-ember1463",
+  "file": "modules/core/080-glx-ember1463.js",
+  "folder": "core",
+  "bytes": 7091
+ },
+ {
+  "n": 81,
+  "id": "glx-mdlface",
+  "file": "modules/player/081-glx-mdlface.js",
+  "folder": "player",
+  "bytes": 4876
+ },
+ {
+  "n": 82,
+  "id": "glx-mdlhair",
+  "file": "modules/player/082-glx-mdlhair.js",
+  "folder": "player",
+  "bytes": 10636
+ },
+ {
+  "n": 83,
+  "id": "glx-ani-pool",
+  "file": "modules/ui/083-glx-ani-pool.js",
+  "folder": "ui",
+  "bytes": 5151
+ },
+ {
+  "n": 84,
+  "id": "glx-fol1464",
+  "file": "modules/world/084-glx-fol1464.js",
+  "folder": "world",
+  "bytes": 28018
+ },
+ {
+  "n": 85,
+  "id": "glx-lagHub1469",
+  "file": "modules/perf/085-glx-lagHub1469.js",
+  "folder": "perf",
+  "bytes": 23044
+ },
+ {
+  "n": 86,
+  "id": "glx-rain1490",
+  "file": "modules/world/086-glx-rain1490.js",
+  "folder": "world",
+  "bytes": 31613
+ },
+ {
+  "n": 87,
+  "id": "glx-ani-gait",
+  "file": "modules/player/087-glx-ani-gait.js",
+  "folder": "player",
+  "bytes": 15131
+ },
+ {
+  "n": 88,
+  "id": "glx-ani-swim",
+  "file": "modules/player/088-glx-ani-swim.js",
+  "folder": "player",
+  "bytes": 8919
+ },
+ {
+  "n": 89,
+  "id": "glx-ani-spring",
+  "file": "modules/player/089-glx-ani-spring.js",
+  "folder": "player",
+  "bytes": 5551
+ },
+ {
+  "n": 90,
+  "id": "glx-ani-idle",
+  "file": "modules/player/090-glx-ani-idle.js",
+  "folder": "player",
+  "bytes": 10029
+ },
+ {
+  "n": 91,
+  "id": "glx-ani-hl-idle",
+  "file": "modules/player/091-glx-ani-hl-idle.js",
+  "folder": "player",
+  "bytes": 13348
+ },
+ {
+  "n": 92,
+  "id": "glx-ani-hand",
+  "file": "modules/player/092-glx-ani-hand.js",
+  "folder": "player",
+  "bytes": 11297
+ },
+ {
+  "n": 93,
+  "id": "glx-ani-tile",
+  "file": "modules/world/093-glx-ani-tile.js",
+  "folder": "world",
+  "bytes": 6250
+ },
+ {
+  "n": 94,
+  "id": "",
+  "file": "modules/world/094-script-094.js",
+  "folder": "world",
+  "bytes": 37320
+ },
+ {
+  "n": 95,
+  "id": "glx-mdlhand",
+  "file": "modules/player/095-glx-mdlhand.js",
+  "folder": "player",
+  "bytes": 14520
+ },
+ {
+  "n": 96,
+  "id": "glx-ani-switch2",
+  "file": "modules/player/096-glx-ani-switch2.js",
+  "folder": "player",
+  "bytes": 4662
+ },
+ {
+  "n": 97,
+  "id": "glx-ani-punch",
+  "file": "modules/player/097-glx-ani-punch.js",
+  "folder": "player",
+  "bytes": 5499
+ },
+ {
+  "n": 98,
+  "id": "glx-mdlhandmesh",
+  "file": "modules/player/098-glx-mdlhandmesh.js",
+  "folder": "player",
+  "bytes": 8829
+ },
+ {
+  "n": 100,
+  "id": "glx-ani-death",
+  "file": "modules/player/100-glx-ani-death.js",
+  "folder": "player",
+  "bytes": 5743
+ },
+ {
+  "n": 101,
+  "id": "glx-sandnightost",
+  "file": "modules/audio/101-glx-sandnightost.js",
+  "folder": "audio",
+  "bytes": 9455
+ },
+ {
+  "n": 102,
+  "id": "glx-ani-hurt",
+  "file": "modules/player/102-glx-ani-hurt.js",
+  "folder": "player",
+  "bytes": 4481
+ },
+ {
+  "n": 103,
+  "id": "glx-ani-eat",
+  "file": "modules/player/103-glx-ani-eat.js",
+  "folder": "player",
+  "bytes": 5681
+ },
+ {
+  "n": 104,
+  "id": "glx-mdlarm",
+  "file": "modules/player/104-glx-mdlarm.js",
+  "folder": "player",
+  "bytes": 3810
+ },
+ {
+  "n": 105,
+  "id": "glx-mdlsleeve",
+  "file": "modules/player/105-glx-mdlsleeve.js",
+  "folder": "player",
+  "bytes": 7099
+ },
+ {
+  "n": 106,
+  "id": "glx-mdlshade",
+  "file": "modules/audio/106-glx-mdlshade.js",
+  "folder": "audio",
+  "bytes": 3957
+ },
+ {
+  "n": 107,
+  "id": "glx-mdljag",
+  "file": "modules/core/107-glx-mdljag.js",
+  "folder": "core",
+  "bytes": 2848
+ },
+ {
+  "n": 108,
+  "id": "glx-ani-state",
+  "file": "modules/player/108-glx-ani-state.js",
+  "folder": "player",
+  "bytes": 15568
+ },
+ {
+  "n": 109,
+  "id": "glx-rain1500",
+  "file": "modules/world/109-glx-rain1500.js",
+  "folder": "world",
+  "bytes": 141948
+ },
+ {
+  "n": 110,
+  "id": "glx-ani-gungrip",
+  "file": "modules/player/110-glx-ani-gungrip.js",
+  "folder": "player",
+  "bytes": 31931
+ },
+ {
+  "n": 111,
+  "id": "glx-maptp290",
+  "file": "modules/ui/111-glx-maptp290.js",
+  "folder": "ui",
+  "bytes": 11655
+ },
+ {
+  "n": 112,
+  "id": "glx-vis322",
+  "file": "modules/world/112-glx-vis322.js",
+  "folder": "world",
+  "bytes": 14654
+ },
+ {
+  "n": 113,
+  "id": "glx-vis326",
+  "file": "modules/core/113-glx-vis326.js",
+  "folder": "core",
+  "bytes": 20238
+ },
+ {
+  "n": 114,
+  "id": "glx-rainperf321",
+  "file": "modules/perf/114-glx-rainperf321.js",
+  "folder": "perf",
+  "bytes": 447
+ },
+ {
+  "n": 115,
+  "id": "glx-fix329",
+  "file": "modules/core/115-glx-fix329.js",
+  "folder": "core",
+  "bytes": 11953
+ },
+ {
+  "n": 116,
+  "id": "glx-loadfix330",
+  "file": "modules/world/116-glx-loadfix330.js",
+  "folder": "world",
+  "bytes": 1322
+ },
+ {
+  "n": 117,
+  "id": "glx-fp-foley",
+  "file": "modules/audio/117-glx-fp-foley.js",
+  "folder": "audio",
+  "bytes": 26213
+ },
+ {
+  "n": 118,
+  "id": "glx-zone-wildlife-audio",
+  "file": "modules/audio/118-glx-zone-wildlife-audio.js",
+  "folder": "audio",
+  "bytes": 27170
+ },
+ {
+  "n": 119,
+  "id": "glx-ui-nav-audio",
+  "file": "modules/audio/119-glx-ui-nav-audio.js",
+  "folder": "audio",
+  "bytes": 11328
+ },
+ {
+  "n": 120,
+  "id": "glx-world336",
+  "file": "modules/world/120-glx-world336.js",
+  "folder": "world",
+  "bytes": 25290
+ },
+ {
+  "n": 121,
+  "id": "glx-ani-dedup-361",
+  "file": "modules/mobs/121-glx-ani-dedup-361.js",
+  "folder": "mobs",
+  "bytes": 1452
+ },
+ {
+  "n": 123,
+  "id": "glx-combat-water-ani-336",
+  "file": "modules/audio/123-glx-combat-water-ani-336.js",
+  "folder": "audio",
+  "bytes": 13976
+ },
+ {
+  "n": 124,
+  "id": "glx-highland-landmarks-335",
+  "file": "modules/castles/124-glx-highland-landmarks-335.js",
+  "folder": "castles",
+  "bytes": 29750
+ },
+ {
+  "n": 125,
+  "id": "glx-village-props-336",
+  "file": "modules/perf/125-glx-village-props-336.js",
+  "folder": "perf",
+  "bytes": 30100
+ },
+ {
+  "n": 126,
+  "id": "glx-caves-night-336",
+  "file": "modules/world/126-glx-caves-night-336.js",
+  "folder": "world",
+  "bytes": 21218
+ },
+ {
+  "n": 127,
+  "id": "glx-enemies-336",
+  "file": "modules/ui/127-glx-enemies-336.js",
+  "folder": "ui",
+  "bytes": 36404
+ },
+ {
+  "n": 128,
+  "id": "glx-fp-gear-336",
+  "file": "modules/player/128-glx-fp-gear-336.js",
+  "folder": "player",
+  "bytes": 31213
+ },
+ {
+  "n": 129,
+  "id": "glx-compass-ui-336",
+  "file": "modules/castles/129-glx-compass-ui-336.js",
+  "folder": "castles",
+  "bytes": 13899
+ },
+ {
+  "n": 130,
+  "id": "glx-adaptive-atmo-336",
+  "file": "modules/audio/130-glx-adaptive-atmo-336.js",
+  "folder": "audio",
+  "bytes": 30364
+ },
+ {
+  "n": 134,
+  "id": "glx-theme-v13",
+  "file": "modules/audio/134-glx-theme-v13.js",
+  "folder": "audio",
+  "bytes": 2105
+ },
+ {
+  "n": 135,
+  "id": "glx-menu-zerolag-348",
+  "file": "modules/perf/135-glx-menu-zerolag-348.js",
+  "folder": "perf",
+  "bytes": 9444
+ },
+ {
+  "n": 136,
+  "id": "glx-ani-turbo-361",
+  "file": "modules/perf/136-glx-ani-turbo-361.js",
+  "folder": "perf",
+  "bytes": 7325
+ },
+ {
+  "n": 137,
+  "id": "glx-big-upgrade-ani-361",
+  "file": "modules/mobs/137-glx-big-upgrade-ani-361.js",
+  "folder": "mobs",
+  "bytes": 14971
+ },
+ {
+  "n": 138,
+  "id": "glx-boat-shield-ani-362",
+  "file": "modules/world/138-glx-boat-shield-ani-362.js",
+  "folder": "world",
+  "bytes": 9866
+ },
+ {
+  "n": 139,
+  "id": "glx-main-biomes-364",
+  "file": "modules/world/139-glx-main-biomes-364.js",
+  "folder": "world",
+  "bytes": 37000
+ },
+ {
+  "n": 140,
+  "id": "glx-held-map-show-376",
+  "file": "modules/world/140-glx-held-map-show-376.js",
+  "folder": "world",
+  "bytes": 1756
+ },
+ {
+  "n": 141,
+  "id": "glx-firmament-mobs-389",
+  "file": "modules/mobs/141-glx-firmament-mobs-389.js",
+  "folder": "mobs",
+  "bytes": 13158
+ },
+ {
+  "n": 142,
+  "id": "glx-foliage-bend-394",
+  "file": "modules/player/142-glx-foliage-bend-394.js",
+  "folder": "player",
+  "bytes": 9446
+ },
+ {
+  "n": 143,
+  "id": "glx-ani-place",
+  "file": "modules/player/143-glx-ani-place.js",
+  "folder": "player",
+  "bytes": 13733
+ },
+ {
+  "n": 144,
+  "id": "glx-ani-jump",
+  "file": "modules/player/144-glx-ani-jump.js",
+  "folder": "player",
+  "bytes": 4432
+ },
+ {
+  "n": 145,
+  "id": "glx-boot220",
+  "file": "modules/perf/145-glx-boot220.js",
+  "folder": "perf",
+  "bytes": 7138
+ },
+ {
+  "n": 146,
+  "id": "glx-weatheramb",
+  "file": "modules/audio/146-glx-weatheramb.js",
+  "folder": "audio",
+  "bytes": 59030
+ },
+ {
+  "n": 147,
+  "id": "glx-mdlcloth",
+  "file": "modules/player/147-glx-mdlcloth.js",
+  "folder": "player",
+  "bytes": 12402
+ },
+ {
+  "n": 148,
+  "id": "glx-mdlneck",
+  "file": "modules/player/148-glx-mdlneck.js",
+  "folder": "player",
+  "bytes": 19819
+ },
+ {
+  "n": 149,
+  "id": "glx-ambbeds",
+  "file": "modules/audio/149-glx-ambbeds.js",
+  "folder": "audio",
+  "bytes": 14623
+ },
+ {
+  "n": 150,
+  "id": "glx-ani-handmagnet",
+  "file": "modules/perf/150-glx-ani-handmagnet.js",
+  "folder": "perf",
+  "bytes": 13914
+ },
+ {
+  "n": 151,
+  "id": "glx-ani-jumpbody",
+  "file": "modules/player/151-glx-ani-jumpbody.js",
+  "folder": "player",
+  "bytes": 8489
+ },
+ {
+  "n": 152,
+  "id": "glx-mdlsculpt",
+  "file": "modules/player/152-glx-mdlsculpt.js",
+  "folder": "player",
+  "bytes": 12898
+ },
+ {
+  "n": 153,
+  "id": "glx-ani-gunpose",
+  "file": "modules/player/153-glx-ani-gunpose.js",
+  "folder": "player",
+  "bytes": 19002
+ },
+ {
+  "n": 154,
+  "id": "glx-ani-gunpose2",
+  "file": "modules/player/154-glx-ani-gunpose2.js",
+  "folder": "player",
+  "bytes": 15314
+ },
+ {
+  "n": 155,
+  "id": "glx-sheepfix",
+  "file": "modules/core/155-glx-sheepfix.js",
+  "folder": "core",
+  "bytes": 2906
+ },
+ {
+  "n": 156,
+  "id": "glx-popgiant",
+  "file": "modules/core/156-glx-popgiant.js",
+  "folder": "core",
+  "bytes": 2483
+ },
+ {
+  "n": 157,
+  "id": "glx-popgiant2",
+  "file": "modules/core/157-glx-popgiant2.js",
+  "folder": "core",
+  "bytes": 3934
+ },
+ {
+  "n": 158,
+  "id": "glx-flipbtn",
+  "file": "modules/core/158-glx-flipbtn.js",
+  "folder": "core",
+  "bytes": 5670
+ },
+ {
+  "n": 159,
+  "id": "glx-loadfull282",
+  "file": "modules/perf/159-glx-loadfull282.js",
+  "folder": "perf",
+  "bytes": 15638
+ },
+ {
+  "n": 160,
+  "id": "glx-ani-hold3p",
+  "file": "modules/player/160-glx-ani-hold3p.js",
+  "folder": "player",
+  "bytes": 12946
+ },
+ {
+  "n": 161,
+  "id": "glx-ani-hold3p-fpfix",
+  "file": "modules/player/161-glx-ani-hold3p-fpfix.js",
+  "folder": "player",
+  "bytes": 3024
+ },
+ {
+  "n": 162,
+  "id": "glx-playerfoley",
+  "file": "modules/audio/162-glx-playerfoley.js",
+  "folder": "audio",
+  "bytes": 216371
+ },
+ {
+  "n": 163,
+  "id": "glx-tpcaveperf",
+  "file": "modules/perf/163-glx-tpcaveperf.js",
+  "folder": "perf",
+  "bytes": 12382
+ },
+ {
+  "n": 164,
+  "id": "glx-audio-v2",
+  "file": "modules/audio/164-glx-audio-v2.js",
+  "folder": "audio",
+  "bytes": 22557
+ },
+ {
+  "n": 165,
+  "id": "glx-model-x100-upgrade",
+  "file": "modules/mobs/165-glx-model-x100-upgrade.js",
+  "folder": "mobs",
+  "bytes": 38236
+ },
+ {
+  "n": 166,
+  "id": "glx-ani-accuracy",
+  "file": "modules/player/166-glx-ani-accuracy.js",
+  "folder": "player",
+  "bytes": 13574
+ },
+ {
+  "n": 167,
+  "id": "glx-ani-x100",
+  "file": "modules/mobs/167-glx-ani-x100.js",
+  "folder": "mobs",
+  "bytes": 33896
+ },
+ {
+  "n": 168,
+  "id": "glx-model-prop-accuracy",
+  "file": "modules/player/168-glx-model-prop-accuracy.js",
+  "folder": "player",
+  "bytes": 23926
+ },
+ {
+  "n": 169,
+  "id": "glx-empty-hotbar-slot",
+  "file": "modules/player/169-glx-empty-hotbar-slot.js",
+  "folder": "player",
+  "bytes": 4161
+ },
+ {
+  "n": 170,
+  "id": "glx-fp-viewmodel-333",
+  "file": "modules/player/170-glx-fp-viewmodel-333.js",
+  "folder": "player",
+  "bytes": 46124
+ },
+ {
+  "n": 171,
+  "id": "glx-mobs-335",
+  "file": "modules/mobs/171-glx-mobs-335.js",
+  "folder": "mobs",
+  "bytes": 38509
+ },
+ {
+  "n": 172,
+  "id": "glx-scottish-wildlife-335",
+  "file": "modules/perf/172-glx-scottish-wildlife-335.js",
+  "folder": "perf",
+  "bytes": 58636
+ },
+ {
+  "n": 174,
+  "id": "glx-spider-wall-ani",
+  "file": "modules/world/174-glx-spider-wall-ani.js",
+  "folder": "world",
+  "bytes": 7624
+ },
+ {
+  "n": 176,
+  "id": "glx-terrain-paths-335",
+  "file": "modules/world/176-glx-terrain-paths-335.js",
+  "folder": "world",
+  "bytes": 22804
+ },
+ {
+  "n": 177,
+  "id": "glx-fp-props-sculpt",
+  "file": "modules/player/177-glx-fp-props-sculpt.js",
+  "folder": "player",
+  "bytes": 28142
+ },
+ {
+  "n": 178,
+  "id": "glx-fp-tools-335",
+  "file": "modules/player/178-glx-fp-tools-335.js",
+  "folder": "player",
+  "bytes": 29723
+ },
+ {
+  "n": 179,
+  "id": "glx-fp-ani-335",
+  "file": "modules/player/179-glx-fp-ani-335.js",
+  "folder": "player",
+  "bytes": 18105
+ },
+ {
+  "n": 180,
+  "id": "glx-fpvis",
+  "file": "modules/player/180-glx-fpvis.js",
+  "folder": "player",
+  "bytes": 23538
+ },
+ {
+  "n": 181,
+  "id": "glx-hd-menus-335",
+  "file": "modules/world/181-glx-hd-menus-335.js",
+  "folder": "world",
+  "bytes": 2596
+ },
+ {
+  "n": 182,
+  "id": "glx-highland-atmo-335",
+  "file": "modules/castles/182-glx-highland-atmo-335.js",
+  "folder": "castles",
+  "bytes": 23768
+ },
+ {
+  "n": 183,
+  "id": "glx-fphud1",
+  "file": "modules/ui/183-glx-fphud1.js",
+  "folder": "ui",
+  "bytes": 19762
+ },
+ {
+  "n": 184,
+  "id": "glx-fptorch1",
+  "file": "modules/player/184-glx-fptorch1.js",
+  "folder": "player",
+  "bytes": 6569
+ },
+ {
+  "n": 185,
+  "id": "glx-fpimm1",
+  "file": "modules/ui/185-glx-fpimm1.js",
+  "folder": "ui",
+  "bytes": 7576
+ },
+ {
+  "n": 186,
+  "id": "glx-perf-cave-audio-340",
+  "file": "modules/perf/186-glx-perf-cave-audio-340.js",
+  "folder": "perf",
+  "bytes": 7607
+ },
+ {
+  "n": 187,
+  "id": "glx-audio-338",
+  "file": "modules/audio/187-glx-audio-338.js",
+  "folder": "audio",
+  "bytes": 23876
+ },
+ {
+  "n": 188,
+  "id": "glx-terrain-paths-fix-338",
+  "file": "modules/world/188-glx-terrain-paths-fix-338.js",
+  "folder": "world",
+  "bytes": 10176
+ },
+ {
+  "n": 189,
+  "id": "glx-deep-caves-338",
+  "file": "modules/world/189-glx-deep-caves-338.js",
+  "folder": "world",
+  "bytes": 9747
+ },
+ {
+  "n": 190,
+  "id": "glx-chunk-unload-338",
+  "file": "modules/perf/190-glx-chunk-unload-338.js",
+  "folder": "perf",
+  "bytes": 14118
+ },
+ {
+  "n": 191,
+  "id": "glx-mesh-budget-339",
+  "file": "modules/perf/191-glx-mesh-budget-339.js",
+  "folder": "perf",
+  "bytes": 23129
+ },
+ {
+  "n": 192,
+  "id": "glx-sonic-338",
+  "file": "modules/world/192-glx-sonic-338.js",
+  "folder": "world",
+  "bytes": 30384
+ },
+ {
+  "n": 193,
+  "id": "glx-tools-uhd-338",
+  "file": "modules/ui/193-glx-tools-uhd-338.js",
+  "folder": "ui",
+  "bytes": 44598
+ },
+ {
+  "n": 194,
+  "id": "glx-special-items-uhd-339",
+  "file": "modules/ui/194-glx-special-items-uhd-339.js",
+  "folder": "ui",
+  "bytes": 73659
+ },
+ {
+  "n": 195,
+  "id": "glx-wildlife-4k-338",
+  "file": "modules/mobs/195-glx-wildlife-4k-338.js",
+  "folder": "mobs",
+  "bytes": 83009
+ },
+ {
+  "n": 196,
+  "id": "glx-sonic-ani-338",
+  "file": "modules/world/196-glx-sonic-ani-338.js",
+  "folder": "world",
+  "bytes": 12882
+ },
+ {
+  "n": 197,
+  "id": "glx-wildlife-life-338",
+  "file": "modules/mobs/197-glx-wildlife-life-338.js",
+  "folder": "mobs",
+  "bytes": 22109
+ },
+ {
+  "n": 198,
+  "id": "glx-polish-ani-338",
+  "file": "modules/mobs/198-glx-polish-ani-338.js",
+  "folder": "mobs",
+  "bytes": 15428
+ },
+ {
+  "n": 200,
+  "id": "glx-ani-lod-339",
+  "file": "modules/perf/200-glx-ani-lod-339.js",
+  "folder": "perf",
+  "bytes": 15973
+ },
+ {
+  "n": 201,
+  "id": "glx-vis338",
+  "file": "modules/perf/201-glx-vis338.js",
+  "folder": "perf",
+  "bytes": 15131
+ },
+ {
+  "n": 202,
+  "id": "glx-vis-zerolag-339",
+  "file": "modules/perf/202-glx-vis-zerolag-339.js",
+  "folder": "perf",
+  "bytes": 9772
+ },
+ {
+  "n": 203,
+  "id": "glx-phone-hud-339",
+  "file": "modules/perf/203-glx-phone-hud-339.js",
+  "folder": "perf",
+  "bytes": 10545
+ },
+ {
+  "n": 204,
+  "id": "glx-sonic-ui-338",
+  "file": "modules/world/204-glx-sonic-ui-338.js",
+  "folder": "world",
+  "bytes": 14395
+ },
+ {
+  "n": 205,
+  "id": "glx-map-ui-338",
+  "file": "modules/ui/205-glx-map-ui-338.js",
+  "folder": "ui",
+  "bytes": 22490
+ },
+ {
+  "n": 206,
+  "id": "glx-menus-339",
+  "file": "modules/world/206-glx-menus-339.js",
+  "folder": "world",
+  "bytes": 13254
+ },
+ {
+  "n": 207,
+  "id": "glx-zerolag-342",
+  "file": "modules/perf/207-glx-zerolag-342.js",
+  "folder": "perf",
+  "bytes": 15746
+ },
+ {
+  "n": 208,
+  "id": "glx-menu-credit-344",
+  "file": "modules/ui/208-glx-menu-credit-344.js",
+  "folder": "ui",
+  "bytes": 2158
+ },
+ {
+  "n": 209,
+  "id": "glx-dynamic-stream-345",
+  "file": "modules/perf/209-glx-dynamic-stream-345.js",
+  "folder": "perf",
+  "bytes": 27926
+ },
+ {
+  "n": 210,
+  "id": "glx-hd-arms-match",
+  "file": "modules/player/210-glx-hd-arms-match.js",
+  "folder": "player",
+  "bytes": 29036
+ },
+ {
+  "n": 211,
+  "id": "glx-hd-mobs-match-345",
+  "file": "modules/mobs/211-glx-hd-mobs-match-345.js",
+  "folder": "mobs",
+  "bytes": 82007
+ },
+ {
+  "n": 212,
+  "id": "glx-tardis-audio-347",
+  "file": "modules/audio/212-glx-tardis-audio-347.js",
+  "folder": "audio",
+  "bytes": 50964
+ },
+ {
+  "n": 213,
+  "id": "glx-tardis-dimension-347",
+  "file": "modules/core/213-glx-tardis-dimension-347.js",
+  "folder": "core",
+  "bytes": 85241
+ },
+ {
+  "n": 214,
+  "id": "glx-lag-trim-348",
+  "file": "modules/perf/214-glx-lag-trim-348.js",
+  "folder": "perf",
+  "bytes": 1151
+ },
+ {
+  "n": 215,
+  "id": "glx-tardis-walk-fix-348",
+  "file": "modules/core/215-glx-tardis-walk-fix-348.js",
+  "folder": "core",
+  "bytes": 3596
+ },
+ {
+  "n": 216,
+  "id": "glx-zerolag-348",
+  "file": "modules/perf/216-glx-zerolag-348.js",
+  "folder": "perf",
+  "bytes": 11249
+ },
+ {
+  "n": 217,
+  "id": "glx-rich-sfx-348",
+  "file": "modules/audio/217-glx-rich-sfx-348.js",
+  "folder": "audio",
+  "bytes": 26464
+ },
+ {
+  "n": 218,
+  "id": "glx-arms-hd-ani-348",
+  "file": "modules/mobs/218-glx-arms-hd-ani-348.js",
+  "folder": "mobs",
+  "bytes": 14961
+ },
+ {
+  "n": 219,
+  "id": "glx-night-ufo-audio",
+  "file": "modules/audio/219-glx-night-ufo-audio.js",
+  "folder": "audio",
+  "bytes": 38848
+ },
+ {
+  "n": 220,
+  "id": "glx-arms-bracers-348",
+  "file": "modules/player/220-glx-arms-bracers-348.js",
+  "folder": "player",
+  "bytes": 34107
+ },
+ {
+  "n": 221,
+  "id": "glx-mobs-4k-uhd-deep",
+  "file": "modules/mobs/221-glx-mobs-4k-uhd-deep.js",
+  "folder": "mobs",
+  "bytes": 114144
+ },
+ {
+  "n": 222,
+  "id": "glx-night-ufo-drones",
+  "file": "modules/audio/222-glx-night-ufo-drones.js",
+  "folder": "audio",
+  "bytes": 69756
+ },
+ {
+  "n": 223,
+  "id": "glx-tardis-combat-ani-348",
+  "file": "modules/perf/223-glx-tardis-combat-ani-348.js",
+  "folder": "perf",
+  "bytes": 23638
+ },
+ {
+  "n": 224,
+  "id": "glx-clansman-highland-349",
+  "file": "modules/perf/224-glx-clansman-highland-349.js",
+  "folder": "perf",
+  "bytes": 42247
+ },
+ {
+  "n": 225,
+  "id": "glx-clansman-mind-349",
+  "file": "modules/mobs/225-glx-clansman-mind-349.js",
+  "folder": "mobs",
+  "bytes": 57148
+ },
+ {
+  "n": 226,
+  "id": "glx-mobs-off-guard-349",
+  "file": "modules/mobs/226-glx-mobs-off-guard-349.js",
+  "folder": "mobs",
+  "bytes": 6853
+ },
+ {
+  "n": 227,
+  "id": "glx-perf-350",
+  "file": "modules/perf/227-glx-perf-350.js",
+  "folder": "perf",
+  "bytes": 26033
+ },
+ {
+  "n": 228,
+  "id": "glx-tardis-trip-348",
+  "file": "modules/ui/228-glx-tardis-trip-348.js",
+  "folder": "ui",
+  "bytes": 35748
+ },
+ {
+  "n": 229,
+  "id": "glx-vis-overload-guard",
+  "file": "modules/core/229-glx-vis-overload-guard.js",
+  "folder": "core",
+  "bytes": 10307
+ },
+ {
+  "n": 230,
+  "id": "glx-no-haze-particles-350",
+  "file": "modules/perf/230-glx-no-haze-particles-350.js",
+  "folder": "perf",
+  "bytes": 11100
+ },
+ {
+  "n": 231,
+  "id": "glx-ani-perfection-349",
+  "file": "modules/perf/231-glx-ani-perfection-349.js",
+  "folder": "perf",
+  "bytes": 21295
+ },
+ {
+  "n": 232,
+  "id": "glx-singer-beauty-348",
+  "file": "modules/audio/232-glx-singer-beauty-348.js",
+  "folder": "audio",
+  "bytes": 65207
+ },
+ {
+  "n": 233,
+  "id": "glx-clansmen-4k-350",
+  "file": "modules/core/233-glx-clansmen-4k-350.js",
+  "folder": "core",
+  "bytes": 63862
+ },
+ {
+  "n": 234,
+  "id": "glx-landmarks-terrain-350",
+  "file": "modules/perf/234-glx-landmarks-terrain-350.js",
+  "folder": "perf",
+  "bytes": 62402
+ },
+ {
+  "n": 235,
+  "id": "glx-weather-danger-audio-350",
+  "file": "modules/audio/235-glx-weather-danger-audio-350.js",
+  "folder": "audio",
+  "bytes": 29898
+ },
+ {
+  "n": 236,
+  "id": "glx-pin-notes-350",
+  "file": "modules/ui/236-glx-pin-notes-350.js",
+  "folder": "ui",
+  "bytes": 321
+ },
+ {
+  "n": 237,
+  "id": "glx-real-perf-351",
+  "file": "modules/perf/237-glx-real-perf-351.js",
+  "folder": "perf",
+  "bytes": 2029
+ },
+ {
+  "n": 238,
+  "id": "glx-fps-hud-352",
+  "file": "modules/perf/238-glx-fps-hud-352.js",
+  "folder": "perf",
+  "bytes": 4261
+ },
+ {
+  "n": 239,
+  "id": "glx-perf-356",
+  "file": "modules/perf/239-glx-perf-356.js",
+  "folder": "perf",
+  "bytes": 3721
+ },
+ {
+  "n": 240,
+  "id": "glx-spawn-saucer-357",
+  "file": "modules/mobs/240-glx-spawn-saucer-357.js",
+  "folder": "mobs",
+  "bytes": 5684
+ },
+ {
+  "n": 241,
+  "id": "glx-tardis-4k-357",
+  "file": "modules/world/241-glx-tardis-4k-357.js",
+  "folder": "world",
+  "bytes": 45942
+ },
+ {
+  "n": 242,
+  "id": "glx-living-feel-351",
+  "file": "modules/world/242-glx-living-feel-351.js",
+  "folder": "world",
+  "bytes": 23600
+ },
+ {
+  "n": 243,
+  "id": "glx-highland-sky-water-351",
+  "file": "modules/world/243-glx-highland-sky-water-351.js",
+  "folder": "world",
+  "bytes": 32842
+ },
+ {
+  "n": 244,
+  "id": "glx-dalek-toggle-361",
+  "file": "modules/mobs/244-glx-dalek-toggle-361.js",
+  "folder": "mobs",
+  "bytes": 9541
+ },
+ {
+  "n": 245,
+  "id": "glx-tardis-hud-357",
+  "file": "modules/perf/245-glx-tardis-hud-357.js",
+  "folder": "perf",
+  "bytes": 18590
+ },
+ {
+  "n": 246,
+  "id": "glx-vis-nextgen-351",
+  "file": "modules/core/246-glx-vis-nextgen-351.js",
+  "folder": "core",
+  "bytes": 27452
+ },
+ {
+  "n": 247,
+  "id": "glx-tardis-interior-4k-358",
+  "file": "modules/core/247-glx-tardis-interior-4k-358.js",
+  "folder": "core",
+  "bytes": 54977
+ },
+ {
+  "n": 248,
+  "id": "glx-tardis-room-4k-361",
+  "file": "modules/core/248-glx-tardis-room-4k-361.js",
+  "folder": "core",
+  "bytes": 28046
+ },
+ {
+  "n": 249,
+  "id": "glx-audio-immersion-351",
+  "file": "modules/audio/249-glx-audio-immersion-351.js",
+  "folder": "audio",
+  "bytes": 44015
+ },
+ {
+  "n": 250,
+  "id": "glx-audio-cinematic-361",
+  "file": "modules/audio/250-glx-audio-cinematic-361.js",
+  "folder": "audio",
+  "bytes": 41751
+ },
+ {
+  "n": 251,
+  "id": "glx-dramatic-highlands-361",
+  "file": "modules/world/251-glx-dramatic-highlands-361.js",
+  "folder": "world",
+  "bytes": 33331
+ },
+ {
+  "n": 252,
+  "id": "glx-living-highlands-360",
+  "file": "modules/player/252-glx-living-highlands-360.js",
+  "folder": "player",
+  "bytes": 59508
+ },
+ {
+  "n": 253,
+  "id": "glx-highland-aurora-brochs-362",
+  "file": "modules/castles/253-glx-highland-aurora-brochs-362.js",
+  "folder": "castles",
+  "bytes": 30661
+ },
+ {
+  "n": 254,
+  "id": "glx-glb-all21-hd",
+  "file": "modules/mobs/254-glx-glb-all21-hd.js",
+  "folder": "mobs",
+  "bytes": 14299
+ },
+ {
+  "n": 255,
+  "id": "glx-lagkill-358",
+  "file": "modules/perf/255-glx-lagkill-358.js",
+  "folder": "perf",
+  "bytes": 6571
+ },
+ {
+  "n": 256,
+  "id": "glx-tardis-trip-fix-357",
+  "file": "modules/core/256-glx-tardis-trip-fix-357.js",
+  "folder": "core",
+  "bytes": 9938
+ },
+ {
+  "n": 257,
+  "id": "glx-time-vortex-362",
+  "file": "modules/core/257-glx-time-vortex-362.js",
+  "folder": "core",
+  "bytes": 27187
+ },
+ {
+  "n": 258,
+  "id": "glx-vis-mega-upgrade",
+  "file": "modules/perf/258-glx-vis-mega-upgrade.js",
+  "folder": "perf",
+  "bytes": 22684
+ },
+ {
+  "n": 259,
+  "id": "glx-highland-arsenal-4k-362",
+  "file": "modules/core/259-glx-highland-arsenal-4k-362.js",
+  "folder": "core",
+  "bytes": 56248
+ },
+ {
+  "n": 260,
+  "id": "glx-targe-boat-4k-363",
+  "file": "modules/core/260-glx-targe-boat-4k-363.js",
+  "folder": "core",
+  "bytes": 45889
+ },
+ {
+  "n": 261,
+  "id": "glx-stations-4k-364",
+  "file": "modules/core/261-glx-stations-4k-364.js",
+  "folder": "core",
+  "bytes": 54977
+ },
+ {
+  "n": 262,
+  "id": "glx-highland-motion-363",
+  "file": "modules/mobs/262-glx-highland-motion-363.js",
+  "folder": "mobs",
+  "bytes": 22818
+ },
+ {
+  "n": 263,
+  "id": "glx-loch-sculpt-362",
+  "file": "modules/audio/263-glx-loch-sculpt-362.js",
+  "folder": "audio",
+  "bytes": 59726
+ },
+ {
+  "n": 264,
+  "id": "glx-craft-sculpt-363",
+  "file": "modules/core/264-glx-craft-sculpt-363.js",
+  "folder": "core",
+  "bytes": 72269
+ },
+ {
+  "n": 265,
+  "id": "glx-highland-glens-weirs-363",
+  "file": "modules/core/265-glx-highland-glens-weirs-363.js",
+  "folder": "core",
+  "bytes": 37382
+ },
+ {
+  "n": 266,
+  "id": "glx-audio-highlands-362",
+  "file": "modules/audio/266-glx-audio-highlands-362.js",
+  "folder": "audio",
+  "bytes": 42467
+ },
+ {
+  "n": 267,
+  "id": "glx-audio-wildlife-underwater-363",
+  "file": "modules/audio/267-glx-audio-wildlife-underwater-363.js",
+  "folder": "audio",
+  "bytes": 39907
+ },
+ {
+  "n": 268,
+  "id": "glx-disc-map-364",
+  "file": "modules/world/268-glx-disc-map-364.js",
+  "folder": "world",
+  "bytes": 316382
+ },
+ {
+  "n": 269,
+  "id": "glx-hands-arms-4k-365",
+  "file": "modules/player/269-glx-hands-arms-4k-365.js",
+  "folder": "player",
+  "bytes": 47100
+ },
+ {
+  "n": 270,
+  "id": "glx-hands-fluid-364",
+  "file": "modules/ui/270-glx-hands-fluid-364.js",
+  "folder": "ui",
+  "bytes": 11964
+ },
+ {
+  "n": 271,
+  "id": "glx-bosses-relic-4k-366",
+  "file": "modules/mobs/271-glx-bosses-relic-4k-366.js",
+  "folder": "mobs",
+  "bytes": 51327
+ },
+ {
+  "n": 272,
+  "id": "glx-boss-souls-ani-365",
+  "file": "modules/mobs/272-glx-boss-souls-ani-365.js",
+  "folder": "mobs",
+  "bytes": 19519
+ },
+ {
+  "n": 273,
+  "id": "glx-audio-bosses-realms-365",
+  "file": "modules/audio/273-glx-audio-bosses-realms-365.js",
+  "folder": "audio",
+  "bytes": 51778
+ },
+ {
+  "n": 274,
+  "id": "glx-audio-boss-sfx-relic-366",
+  "file": "modules/audio/274-glx-audio-boss-sfx-relic-366.js",
+  "folder": "audio",
+  "bytes": 31039
+ },
+ {
+  "n": 275,
+  "id": "glx-firmament-settlements-365",
+  "file": "modules/perf/275-glx-firmament-settlements-365.js",
+  "folder": "perf",
+  "bytes": 93309
+ },
+ {
+  "n": 276,
+  "id": "glx-firmament-biomes-365",
+  "file": "modules/world/276-glx-firmament-biomes-365.js",
+  "folder": "world",
+  "bytes": 45787
+ },
+ {
+  "n": 277,
+  "id": "glx-vis-firmament-biomes",
+  "file": "modules/world/277-glx-vis-firmament-biomes.js",
+  "folder": "world",
+  "bytes": 21113
+ },
+ {
+  "n": 278,
+  "id": "glx-wildlife-4k-367",
+  "file": "modules/mobs/278-glx-wildlife-4k-367.js",
+  "folder": "mobs",
+  "bytes": 33924
+ },
+ {
+  "n": 279,
+  "id": "glx-highland-beasts-4k-368",
+  "file": "modules/mobs/279-glx-highland-beasts-4k-368.js",
+  "folder": "mobs",
+  "bytes": 44461
+ },
+ {
+  "n": 280,
+  "id": "glx-mem-context-372",
+  "file": "modules/perf/280-glx-mem-context-372.js",
+  "folder": "perf",
+  "bytes": 13221
+ },
+ {
+  "n": 281,
+  "id": "glx-disc-map-ui-366",
+  "file": "modules/world/281-glx-disc-map-ui-366.js",
+  "folder": "world",
+  "bytes": 15898
+ },
+ {
+  "n": 282,
+  "id": "glx-coastal-cliffs-peaks-367",
+  "file": "modules/world/282-glx-coastal-cliffs-peaks-367.js",
+  "folder": "world",
+  "bytes": 55306
+ },
+ {
+  "n": 283,
+  "id": "glx-uk-roads-pinkwoods-368",
+  "file": "modules/world/283-glx-uk-roads-pinkwoods-368.js",
+  "folder": "world",
+  "bytes": 33309
+ },
+ {
+  "n": 284,
+  "id": "glx-black-castle-lava-369",
+  "file": "modules/castles/284-glx-black-castle-lava-369.js",
+  "folder": "castles",
+  "bytes": 33501
+ },
+ {
+  "n": 285,
+  "id": "glx-outer-continents-370",
+  "file": "modules/world/285-glx-outer-continents-370.js",
+  "folder": "world",
+  "bytes": 43530
+ },
+ {
+  "n": 286,
+  "id": "glx-black-castle-blocks-372",
+  "file": "modules/castles/286-glx-black-castle-blocks-372.js",
+  "folder": "castles",
+  "bytes": 57612
+ },
+ {
+  "n": 287,
+  "id": "glx-vis-hawthorn-bloodstorm",
+  "file": "modules/world/287-glx-vis-hawthorn-bloodstorm.js",
+  "folder": "world",
+  "bytes": 14976
+ },
+ {
+  "n": 288,
+  "id": "glx-mobs-4k-369",
+  "file": "modules/mobs/288-glx-mobs-4k-369.js",
+  "folder": "mobs",
+  "bytes": 50114
+ },
+ {
+  "n": 289,
+  "id": "glx-woodland-4k-370",
+  "file": "modules/mobs/289-glx-woodland-4k-370.js",
+  "folder": "mobs",
+  "bytes": 41004
+ },
+ {
+  "n": 290,
+  "id": "glx-sky-caves-4k-371",
+  "file": "modules/audio/290-glx-sky-caves-4k-371.js",
+  "folder": "audio",
+  "bytes": 44628
+ },
+ {
+  "n": 291,
+  "id": "glx-critters-4k-372",
+  "file": "modules/mobs/291-glx-critters-4k-372.js",
+  "folder": "mobs",
+  "bytes": 49700
+ },
+ {
+  "n": 292,
+  "id": "glx-highland-castles-blocks-372",
+  "file": "modules/castles/292-glx-highland-castles-blocks-372.js",
+  "folder": "castles",
+  "bytes": 57208
+ },
+ {
+  "n": 293,
+  "id": "glx-tardis-portal-362",
+  "file": "modules/mobs/293-glx-tardis-portal-362.js",
+  "folder": "mobs",
+  "bytes": 18707
+ },
+ {
+  "n": 294,
+  "id": "glx-outer-realms-371",
+  "file": "modules/world/294-glx-outer-realms-371.js",
+  "folder": "world",
+  "bytes": 35610
+ },
+ {
+  "n": 295,
+  "id": "glx-natural-caves-372",
+  "file": "modules/world/295-glx-natural-caves-372.js",
+  "folder": "world",
+  "bytes": 41600
+ },
+ {
+  "n": 296,
+  "id": "glx-celtic-stonework-373",
+  "file": "modules/castles/296-glx-celtic-stonework-373.js",
+  "folder": "castles",
+  "bytes": 51950
+ },
+ {
+  "n": 297,
+  "id": "glx-uk-rivers-lochs-374",
+  "file": "modules/world/297-glx-uk-rivers-lochs-374.js",
+  "folder": "world",
+  "bytes": 47846
+ },
+ {
+  "n": 298,
+  "id": "glx-coastal-stacks-icewall-375",
+  "file": "modules/world/298-glx-coastal-stacks-icewall-375.js",
+  "folder": "world",
+  "bytes": 47059
+ },
+ {
+  "n": 299,
+  "id": "glx-yew-elder-shrine-blocks-373",
+  "file": "modules/mobs/299-glx-yew-elder-shrine-blocks-373.js",
+  "folder": "mobs",
+  "bytes": 43833
+ },
+ {
+  "n": 300,
+  "id": "glx-juniper-crofts-caves-blocks-373",
+  "file": "modules/perf/300-glx-juniper-crofts-caves-blocks-373.js",
+  "folder": "perf",
+  "bytes": 46905
+ },
+ {
+  "n": 301,
+  "id": "glx-snowdonia-villages-blocks-373",
+  "file": "modules/perf/301-glx-snowdonia-villages-blocks-373.js",
+  "folder": "perf",
+  "bytes": 45271
+ },
+ {
+  "n": 302,
+  "id": "glx-pink-woods-sanctuary-blocks-374",
+  "file": "modules/castles/302-glx-pink-woods-sanctuary-blocks-374.js",
+  "folder": "castles",
+  "bytes": 42074
+ },
+ {
+  "n": 303,
+  "id": "glx-ice-wall-gate-blocks-374",
+  "file": "modules/world/303-glx-ice-wall-gate-blocks-374.js",
+  "folder": "world",
+  "bytes": 44629
+ },
+ {
+  "n": 304,
+  "id": "glx-oak-village-blocks-374",
+  "file": "modules/perf/304-glx-oak-village-blocks-374.js",
+  "folder": "perf",
+  "bytes": 51278
+ },
+ {
+  "n": 305,
+  "id": "glx-stone-circle-cairn-blocks-375",
+  "file": "modules/castles/305-glx-stone-circle-cairn-blocks-375.js",
+  "folder": "castles",
+  "bytes": 49087
+ },
+ {
+  "n": 306,
+  "id": "glx-outer-citadel-blocks-375",
+  "file": "modules/castles/306-glx-outer-citadel-blocks-375.js",
+  "folder": "castles",
+  "bytes": 52801
+ },
+ {
+  "n": 307,
+  "id": "glx-scottish-harbour-blocks-375",
+  "file": "modules/castles/307-glx-scottish-harbour-blocks-375.js",
+  "folder": "castles",
+  "bytes": 53981
+ },
+ {
+  "n": 308,
+  "id": "glx-loch-crannog-blocks-376",
+  "file": "modules/perf/308-glx-loch-crannog-blocks-376.js",
+  "folder": "perf",
+  "bytes": 46470
+ },
+ {
+  "n": 309,
+  "id": "glx-highland-icons-4k-373",
+  "file": "modules/mobs/309-glx-highland-icons-4k-373.js",
+  "folder": "mobs",
+  "bytes": 84538
+ },
+ {
+  "n": 310,
+  "id": "glx-wild-beasts-4k-374",
+  "file": "modules/mobs/310-glx-wild-beasts-4k-374.js",
+  "folder": "mobs",
+  "bytes": 90036
+ },
+ {
+  "n": 311,
+  "id": "glx-highland-npcs-4k-375",
+  "file": "modules/perf/311-glx-highland-npcs-4k-375.js",
+  "folder": "perf",
+  "bytes": 85973
+ },
+ {
+  "n": 312,
+  "id": "glx-hud-craft-369",
+  "file": "modules/ui/312-glx-hud-craft-369.js",
+  "folder": "ui",
+  "bytes": 5071
+ },
+ {
+  "n": 313,
+  "id": "glx-landmarks-369",
+  "file": "modules/perf/313-glx-landmarks-369.js",
+  "folder": "perf",
+  "bytes": 22539
+ },
+ {
+  "n": 314,
+  "id": "glx-firma-discovery-370",
+  "file": "modules/mobs/314-glx-firma-discovery-370.js",
+  "folder": "mobs",
+  "bytes": 22588
+ },
+ {
+  "n": 315,
+  "id": "glx-bridges-cairns-371",
+  "file": "modules/castles/315-glx-bridges-cairns-371.js",
+  "folder": "castles",
+  "bytes": 18053
+ },
+ {
+  "n": 316,
+  "id": "glx-audio-biomes-367",
+  "file": "modules/audio/316-glx-audio-biomes-367.js",
+  "folder": "audio",
+  "bytes": 42223
+ },
+ {
+  "n": 317,
+  "id": "glx-audio-foley-368",
+  "file": "modules/audio/317-glx-audio-foley-368.js",
+  "folder": "audio",
+  "bytes": 43131
+ },
+ {
+  "n": 318,
+  "id": "glx-audio-craft-travel-372",
+  "file": "modules/perf/318-glx-audio-craft-travel-372.js",
+  "folder": "perf",
+  "bytes": 45076
+ },
+ {
+  "n": 319,
+  "id": "glx-audio-tardis-vortex-373",
+  "file": "modules/audio/319-glx-audio-tardis-vortex-373.js",
+  "folder": "audio",
+  "bytes": 41562
+ },
+ {
+  "n": 320,
+  "id": "glx-audio-boss-castles-374",
+  "file": "modules/audio/320-glx-audio-boss-castles-374.js",
+  "folder": "audio",
+  "bytes": 50846
+ },
+ {
+  "n": 321,
+  "id": "glx-outer-temple-blocks-376",
+  "file": "modules/world/321-glx-outer-temple-blocks-376.js",
+  "folder": "world",
+  "bytes": 49143
+ },
+ {
+  "n": 322,
+  "id": "glx-vis-biome-polish-368",
+  "file": "modules/world/322-glx-vis-biome-polish-368.js",
+  "folder": "world",
+  "bytes": 24211
+ },
+ {
+  "n": 323,
+  "id": "glx-vis-clouds-tod-369",
+  "file": "modules/world/323-glx-vis-clouds-tod-369.js",
+  "folder": "world",
+  "bytes": 20186
+ },
+ {
+  "n": 324,
+  "id": "glx-ani-refine-370",
+  "file": "modules/mobs/324-glx-ani-refine-370.js",
+  "folder": "mobs",
+  "bytes": 33953
+ },
+ {
+  "n": 325,
+  "id": "glx-ani-boss-fauna-371",
+  "file": "modules/mobs/325-glx-ani-boss-fauna-371.js",
+  "folder": "mobs",
+  "bytes": 25811
+ },
+ {
+  "n": 326,
+  "id": "glx-ani-villagers-372",
+  "file": "modules/perf/326-glx-ani-villagers-372.js",
+  "folder": "perf",
+  "bytes": 20544
+ },
+ {
+  "n": 327,
+  "id": "glx-ani-world-life-373",
+  "file": "modules/perf/327-glx-ani-world-life-373.js",
+  "folder": "perf",
+  "bytes": 35412
+ },
+ {
+  "n": 328,
+  "id": "glx-ani-combat-feel-374",
+  "file": "modules/player/328-glx-ani-combat-feel-374.js",
+  "folder": "player",
+  "bytes": 25369
+ },
+ {
+  "n": 329,
+  "id": "glx-ani-tardis-relics-375",
+  "file": "modules/player/329-glx-ani-tardis-relics-375.js",
+  "folder": "player",
+  "bytes": 23719
+ },
+ {
+  "n": 330,
+  "id": "glx-ani-weather-mounts-376",
+  "file": "modules/castles/330-glx-ani-weather-mounts-376.js",
+  "folder": "castles",
+  "bytes": 28808
+ },
+ {
+  "n": 331,
+  "id": "glx-ani-fauna-ecology-377",
+  "file": "modules/mobs/331-glx-ani-fauna-ecology-377.js",
+  "folder": "mobs",
+  "bytes": 23617
+ },
+ {
+  "n": 332,
+  "id": "glx-ani-combat-cinematics-378",
+  "file": "modules/mobs/332-glx-ani-combat-cinematics-378.js",
+  "folder": "mobs",
+  "bytes": 26424
+ },
+ {
+  "n": 333,
+  "id": "glx-ani-water-stealth-379",
+  "file": "modules/player/333-glx-ani-water-stealth-379.js",
+  "folder": "player",
+  "bytes": 27998
+ },
+ {
+  "n": 334,
+  "id": "glx-ani-mythic-fauna-380",
+  "file": "modules/player/334-glx-ani-mythic-fauna-380.js",
+  "folder": "player",
+  "bytes": 34813
+ },
+ {
+  "n": 335,
+  "id": "glx-clansman-castle-interiors-378",
+  "file": "modules/mobs/335-glx-clansman-castle-interiors-378.js",
+  "folder": "mobs",
+  "bytes": 139151
+ },
+ {
+  "n": 336,
+  "id": "glx-horizon-lod-383",
+  "file": "modules/perf/336-glx-horizon-lod-383.js",
+  "folder": "perf",
+  "bytes": 25113
+ },
+ {
+  "n": 337,
+  "id": "glx-spawn-highland-village-379",
+  "file": "modules/perf/337-glx-spawn-highland-village-379.js",
+  "folder": "perf",
+  "bytes": 123881
+ },
+ {
+  "n": 338,
+  "id": "glx-surf-cave-skip-389",
+  "file": "modules/world/338-glx-surf-cave-skip-389.js",
+  "folder": "world",
+  "bytes": 1514
+ },
+ {
+  "n": 339,
+  "id": "glx-audio-bird-mob-gate",
+  "file": "modules/audio/339-glx-audio-bird-mob-gate.js",
+  "folder": "audio",
+  "bytes": 23361
+ },
+ {
+  "n": 340,
+  "id": "glx-hawthorn-castle-390",
+  "file": "modules/castles/340-glx-hawthorn-castle-390.js",
+  "folder": "castles",
+  "bytes": 53707
+ },
+ {
+  "n": 341,
+  "id": "glx-audio-mob-gate-390",
+  "file": "modules/audio/341-glx-audio-mob-gate-390.js",
+  "folder": "audio",
+  "bytes": 6860
+ },
+ {
+  "n": 342,
+  "id": "glx-mob-lag-391",
+  "file": "modules/perf/342-glx-mob-lag-391.js",
+  "folder": "perf",
+  "bytes": 15112
+ },
+ {
+  "n": 343,
+  "id": "glx-highland-beasts-glb-378",
+  "file": "modules/mobs/343-glx-highland-beasts-glb-378.js",
+  "folder": "mobs",
+  "bytes": 18765
+ },
+ {
+  "n": 344,
+  "id": "glx-npcs-glb-377",
+  "file": "modules/perf/344-glx-npcs-glb-377.js",
+  "folder": "perf",
+  "bytes": 14950
+ },
+ {
+  "n": 345,
+  "id": "glx-perf-governor-394",
+  "file": "modules/perf/345-glx-perf-governor-394.js",
+  "folder": "perf",
+  "bytes": 5567
+ },
+ {
+  "n": 346,
+  "id": "glx-killer-xmas-tree-394",
+  "file": "modules/mobs/346-glx-killer-xmas-tree-394.js",
+  "folder": "mobs",
+  "bytes": 46155
+ }
+]
