@@ -1,0 +1,1 @@
+if(window.__noGTA1524)document.documentElement.classList.add('noGTA1524');

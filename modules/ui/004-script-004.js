@@ -1,0 +1,1 @@
+if(!window.__lobbyGta){var _pl=document.createElement("link");_pl.rel="preload";_pl.as="image";_pl.href="assets/ui/logo-glencraft-blocky-gold.webp";document.head.appendChild(_pl);}
