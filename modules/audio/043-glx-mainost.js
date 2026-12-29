@@ -130,7 +130,7 @@
     U.state = 'playing';
     tryPlay(M);
   }
-  function tryPlay(P) {
+  function tryPlay(P) { if (window.__glxZombies && window.__glxZombies.active) return;
     if (!P.a || !P.item) return;
     try {
       const p = P.a.play();
@@ -202,7 +202,7 @@
     if (P.a) { try { P.a.volume = clamp(P.vol * P.vol * userVol(), 0, 1); } catch (_) {} }  // squared: a smoother, more natural fade
   }
 
-  function tick() {
+  function tick() { if (window.__glxZombies && window.__glxZombies.active) return;
     try {
       const t = now(); const dt = Math.min(1, (t - last) / 1000); last = t; tickN++;
       if (!modeOn()) { stopAll(); return; }

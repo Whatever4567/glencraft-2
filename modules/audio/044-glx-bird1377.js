@@ -99,7 +99,7 @@
     return 0;
   }
 
-  function playId(id, pan) {
+  function playId(id, pan) { if (window.__glxZombies && window.__glxZombies.active) return 0;
     if (!ensure() || !acOk() || !cache[id]) { load(id); return 0; }
     const t = AC.currentTime + 0.05;
     const src = AC.createBufferSource(); src.buffer = cache[id];
@@ -125,7 +125,7 @@
     U.last = id; U.n++; return 1;
   }
 
-  U.play = function (night, coast) {
+  U.play = function (night, coast) { if (window.__glxZombies && window.__glxZombies.active) return 0;
     try {
       if (OFF || !ensure()) return 0;
       const hid = typeof document !== 'undefined' && document.visibilityState === 'hidden';

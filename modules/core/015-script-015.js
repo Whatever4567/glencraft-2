@@ -48,7 +48,7 @@ const SET = {sens: 1.8, pad: 1.8, sfx: 0.8, music: 0.6, fov: 75, bob: 1, touch: 
 try { Object.assign(SET, JSON.parse(localStorage.getItem('glen_set') || '{}')); } catch (_) {}
 function saveSet() { try { localStorage.setItem('glen_set', JSON.stringify(SET)); } catch (_) {} }
 // GLX-B7: one version string, bump on every push
-const GAME_VERSION = '1.2.394';
+const GAME_VERSION = '1.2.400';
 const PERF = !!SET.perf;   // Performance mode (read once at boot; toggling reloads)
 if (PERF || isIOS) TEXSIZE = 256;   // GLX-C30 / v1.2.372: keep smaller tiles on Performance mode & iOS
 
@@ -3577,6 +3577,7 @@ document.addEventListener('mousemove', e => {
 let padConnected = false, padFwd = false, padFwdT = 0;
 const gpPrev = {};
 function readPad() {
+  if (window.__glxZombies && window.__glxZombies.active) return {lx: 0, ly: 0, rx: 0, ry: 0};
   const gp = pickPad();
   if (!gp) return {lx: 0, ly: 0, rx: 0, ry: 0};
   padConnected = true;
@@ -3629,19 +3630,33 @@ function readPad() {
 function setupTouch() {
   const stick = $('stickZone'), knob = $('knob'), look = $('lookZone'), base = $('stickBase');
   let stickId = null, sx = 0, sy = 0, lookId = null, lx = 0, ly = 0;
-  stick.addEventListener('pointerdown', e => {
+  const startStick = e => {
     stickId = e.pointerId; sx = e.clientX; sy = e.clientY;
     stick.setPointerCapture(e.pointerId);
     knob.style.display = 'block'; knob.style.left = sx + 'px'; knob.style.top = sy + 'px'; base.style.opacity = 0;
-  });
-  stick.addEventListener('pointermove', e => {
+  };
+  const moveStick = e => {
     if (e.pointerId !== stickId) return;
     const dx = clamp(e.clientX - sx, -56, 56), dy = clamp(e.clientY - sy, -56, 56);
     tjx = dx / 56; tjy = dy / 56;
     knob.style.left = (sx + dx) + 'px'; knob.style.top = (sy + dy) + 'px';
-  });
+  };
+  stick.addEventListener('pointerdown', startStick);
+  stick.addEventListener('pointermove', moveStick);
   const endStick = e => { if (e.pointerId !== stickId) return; stickId = null; tjx = 0; tjy = 0; knob.style.display = 'none'; base.style.opacity = 1; sprintTouch = false; };
   stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
+  window.__glxSharedJoystick = {
+    down: startStick,
+    move: e => {
+      moveStick(e);
+      const r = Math.hypot(tjx, tjy);
+      if (r < .14) { tjx = 0; tjy = 0; }
+      else { const k = Math.pow(Math.min(1, (r - .14) / .86), 1.35) / r; tjx *= k; tjy *= k; }
+      return {x: tjx, y: tjy};
+    },
+    up: endStick,
+    reset: () => { if (stickId !== null) endStick({pointerId: stickId}); }
+  };
   look.addEventListener('pointerdown', e => { lookId = e.pointerId; lx = e.clientX; ly = e.clientY; look.setPointerCapture(e.pointerId); });
   look.addEventListener('pointermove', e => {
     if (e.pointerId !== lookId || menuOpen || dead || paused) return;
@@ -5054,7 +5069,7 @@ function probeMusic() {
   return musicProbe;
 }
 music.addEventListener('error', () => { if (music.src.indexOf('menu-theme') >= 0 && MUSIC_SRC.indexOf('data:') === 0) { music.src = MUSIC_SRC; if (musicWanted) playMusic(); } });
-function playMusic() {
+function playMusic() { if (window.__glxZombies && window.__glxZombies.active) return;
   if (window.__lobbyGta) return;
   if (!musicWanted) return;
   try { if (window.__music) window.__music.play('glen-menu', music); } catch (_) {}
@@ -5490,7 +5505,7 @@ setTimeout(function () {
 let last = performance.now();
 const waterTex = tex('water'), lavaTex = tex('lava');
 let TS = 1; // simulation steps per frame (test hook only)
-function frame(now) {
+function frame(now) { if (window.__glxZombies && window.__glxZombies.active) return window.__glxZombies.hostFrame(now);
   /* t1414 (v1.2.151): Performance mode no longer caps the game at 30 fps; it runs at the screen's rate like normal mode. Old cap: window.__noFps1414 = 1 (or __noUncap1414). */
   if (PERF && (window.__noFps1414 || window.__noUncap1414) && now - last < 1000 / 30 - 4) { requestAnimationFrame(frame); return; }
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -25315,7 +25330,7 @@ body.touch:not(.inmenu) #fsBtn{top:calc(8px + var(--sat))!important;right:calc(1
   function want() { if (document.visibilityState === 'hidden') return 0; if (master && master.gain.value === 0 && SET.sfx > 0) return 0; return Math.max(0, Math.min(1, SET.music)) * LEVEL * duck(); }
   /* v1.0.79: one music at a time - the desert / temple tune crossfades this out, and the Egyptian dance silences it */
   function duck() { try { if (window.__vac && __vac()) return 0; if (window.__c259 && __c259.on) return 0; const m = window.__c258 ? +__c258.mix || 0 : 0; return Math.max(0, 1 - m); } catch (_) { return 1; } }
-  function tick() {
+  function tick() { if (window.__glxZombies && window.__glxZombies.active) return;
     try { if (!started && window.__menuAmb1438 && __menuAmb1438.on) { U.menuHush(true); return; }   /* GLX-MENUAMB1438: no nature bed on the main menu */
       if (!AC || !ensure()) return; if (AC.state === 'suspended') return;
       const v = want(); bus.gain.setTargetAtTime(v, AC.currentTime, (window.__c259 && __c259.on) ? 0.3 : 0.8); U.on = v > 0;
@@ -37781,7 +37796,7 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
   function lib() { if (window.THREE && THREE.GLTFLoader && window.MeshoptDecoder) return MeshoptDecoder.ready; if (libP) return libP;
     libP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/models/lib.js?v1018'; s.onload = () => MeshoptDecoder.ready.then(res, rej); s.onerror = () => rej('lib'); document.head.appendChild(s); }); return libP; }
   function load(n) { if (want[n] || MOD[n] || (U.next[n] && performance.now() < U.next[n])) return; want[n] = 1; lib().then(() => new Promise((res, rej) => { const L = new THREE.GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); L.load(BASE + 'gun_' + n + '_' + RES + '.glb?' + VER, res, null, rej); }))
-      .then(g => { const r = g.scene; U.fail[n] = 0; r.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; const m = o.material; if (m && m.map) m.map.anisotropy = 4; if (m && /glass/i.test(m.name)) o.visible = false; } if (/_scope$/.test(o.name)) o.visible = false; });
+      .then(g => { const r = g.scene; U.fail[n] = 0; r.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; const m = o.material; if (m && m.map) m.map.anisotropy = 4; if (m && /glass/i.test(m.name)) o.visible = false; [].concat(m || []).forEach(gm => { if (gm && gm.isMeshStandardMaterial && !/glass/i.test(gm.name || '')) { gm.metalness = Math.min(gm.metalness, .15); gm.roughness = .65; if (gm.map && gm.emissive) { gm.emissive.setRGB(.45, .45, .45); gm.emissiveMap = gm.map; } gm.needsUpdate = true; } }); } if (/_scope$/.test(o.name)) o.visible = false; });
         MOD[n] = r; U.ok[n] = 1; }).catch(e => { ERR('load ' + n, e); U.fail[n] = (U.fail[n] || 0) + 1; U.next[n] = performance.now() + Math.min(30, Math.pow(2, U.fail[n])) * 1000; want[n] = 0; }); }   /* v1.2.26: retried, not given up */
   U.load = load;
   const BB = new THREE.Box3(), V = new THREE.Vector3();
@@ -38064,7 +38079,7 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
   const V = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION : '';
   function check() { try { if (!/^https?:/.test(location.protocol)) return;
     fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
-      if (!j || !j.v || j.v === V) return;
+      if (!j || !j.v || String(j.v).replace(/^v/, '') === String(V).replace(/^v/, '')) return;
       const k = 'glen_vr_' + j.v; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
       try { if (typeof saveWorld === 'function' && typeof started !== 'undefined' && started) saveWorld(); } catch (_) {}
       const u = new URL(location.href); u.searchParams.set('v', j.v); setTimeout(() => location.replace(u.toString()), 800);
@@ -38880,7 +38895,7 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
     dly.delayTime.setTargetAtTime(Math.min(1.6, Math.max(0.08, s * 2 / 60)), t, 0.5); dlyFb.gain.setTargetAtTime(echo * 0.8, t, 0.5); dlyG.gain.setTargetAtTime(echo, t, 0.5); U.rev = k; }
   // ---------- main loop ----------
   let nextB = 0, nextP = 0, nextN = 0;
-  function tick() { try { if (!started || !wire() || AC.state === 'suspended') return; sense(); setRev(); const t = AC.currentTime, hid = document.visibilityState === 'hidden';
+  function tick() { if (window.__glxZombies && window.__glxZombies.active) return; try { if (!started || !wire() || AC.state === 'suspended') return; sense(); setRev(); const t = AC.currentTime, hid = document.visibilityState === 'hidden';
       const vol = hid ? 0 : Math.max(0, Math.min(1, (SET.music + SET.sfx) / 2)), dim = !DIM.cur, night = typeof isNight !== 'undefined' && isNight, rainy = typeof raining !== 'undefined' && raining;
       const outdoor = (window.__vac && __vac()) ? 0 : dim && !U.enc ? 1 : dim && U.enc === 0.5 ? 0.35 : 0; U.out = outdoor;
       outBus.gain.setTargetAtTime(vol * outdoor * 0.7, t, 1.2);
@@ -39418,12 +39433,18 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
   let lx = null, lz = 0, vx = 0, vz = 0, ph = 0, amp = 0, fw = 0, st = 0, air = 0, land = 0, wasG = true, last = performance.now(), sprintK = 0;
   const GQ = window.__tpGQ = new THREE.Quaternion();
   // the 3P gun was a flat icon; swap in a copy of the real first person gun model so the barrel points along the view
-  function realGun(hm, id) { if (hm.userData.g3 === id) return; const src = held && held.children[0]; if (!src) return; hm.userData.g3 = id; for (const c of [...hm.children]) hm.remove(c); if (hm.material) hm.material = new THREE.MeshBasicMaterial({visible: false}); const c = src.clone(true); c.position.set(0, 0, 0); c.scale.setScalar(1); { // v1.1.58: level the gun from its own shape (muzzle forward, top up) and put its grip on the hand, not the pose it had in first person
+  function realGun(hm, id) { const src = held && held.children[0]; if (!src) return;
+    const C = window.__c322, n = id === IT.PISTOL ? 'pistol' : 'rifle';
+    if (C && src.userData.gun === id && !src.userData.c322) { if (C.ok && C.ok[n]) C.swap(src); else if (C.load) C.load(n); }
+    const ready = !!(src.userData.c322);
+    if (hm.userData.g3 === id && hm.userData.g3Ready === ready && hm.children.length && hm.children[0].visible) return;
+    if (src.userData.gun && src.userData.gun !== id) return;
+    hm.userData.g3 = id; hm.userData.g3Ready = ready; for (const c of [...hm.children]) hm.remove(c); if (hm.material) hm.material = new THREE.MeshBasicMaterial({visible: false}); const c = src.clone(true); c.position.set(0, 0, 0); c.scale.setScalar(1); c.visible = true; const srcRig = src.userData.rig; if (srcRig) { const path = []; let q = srcRig; while (q && q !== src && q.parent) { path.unshift(q.parent.children.indexOf(q)); q = q.parent; } let cr = c; path.forEach(i => { cr = cr && cr.children[i]; }); if (cr) { cr.visible = true; } } { // v1.1.58: level the gun from its own shape (muzzle forward, top up) and put its grip on the hand, not the pose it had in first person
       try { src.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(src.matrixWorld).invert(), mm = new THREE.Matrix4(), lb = new THREE.Box3(); src.traverse(m => { if (m.isMesh && m.geometry) { m.geometry.computeBoundingBox(); mm.multiplyMatrices(inv, m.matrixWorld); lb.union(m.geometry.boundingBox.clone().applyMatrix4(mm)); } });
         const ctr = lb.getCenter(V()), mzW = src.userData.muzzle ? src.userData.muzzle.getWorldPosition(V()) : null, fwd = mzW ? mzW.applyMatrix4(inv).sub(ctr) : V().set(0, 0, -1); fwd.normalize();
         const z = fwd.clone().negate(), y = V().set(0, 1, 0).addScaledVector(z, -z.y).normalize(), x = V().crossVectors(y, z), B = new THREE.Matrix4().makeBasis(x, y, z).transpose(); c.quaternion.setFromRotationMatrix(B);
         const back = Math.abs(fwd.z) > 0.5 ? (fwd.z < 0 ? lb.max.z : lb.min.z) : ctr.z, dz = (lb.max.z - lb.min.z) * (fwd.z < 0 ? -1 : 1), G = V().set(ctr.x, lb.min.y + (lb.max.y - lb.min.y) * 0.3, back + dz * (id === IT.PISTOL ? 0.25 : 0.3));
-        c.position.copy(G.applyQuaternion(c.quaternion)).negate(); hm.userData.gfix = 1; } catch (_) { let r = new THREE.Quaternion(), o = src; while (o && o !== camera) { r.premultiply(o.quaternion); o = o.parent; } c.quaternion.copy(r); } } c.traverse(o => { o.layers && o.layers.set(0); o.castShadow = true; }); hm.add(c); hm.scale.setScalar(0.9); }
+        c.position.copy(G.applyQuaternion(c.quaternion)).negate(); hm.userData.gfix = 1; } catch (_) { let r = new THREE.Quaternion(), o = src; while (o && o !== camera) { r.premultiply(o.quaternion); o = o.parent; } c.quaternion.copy(r); } } c.traverse(o => { o.layers && o.layers.set(0); o.castShadow = true; }); c.frustumCulled = false; c.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); hm.add(c); hm.scale.setScalar(id === IT.PISTOL ? 1.35 : 1.05); }
   const ease = (a, b, k) => a + (b - a) * k;
   function pointDown(o, worldT) { o.parent.updateMatrixWorld(true); const s = V(); o.getWorldPosition(s); const d = worldT.clone().sub(s); if (d.lengthSq() < 1e-8) return; o.parent.getWorldQuaternion(qi).invert(); d.applyQuaternion(qi).normalize(); o.quaternion.setFromUnitVectors(DN, d); }
   function ik(arm, T, side, len1, len2, fwd) { if(arm.userData.pilot){len1=arm.userData.pilot.length1;len2=arm.userData.pilot.length2;arm.userData.pilotTarget={position:T.clone(),side:side.clone(),forward:fwd.clone()};} const S = V(); arm.updateMatrixWorld(true); arm.getWorldPosition(S); const d = T.clone().sub(S); let L = d.length(); const mx = len1 + len2 - 0.005; if (L > mx) { d.setLength(mx); L = mx; } const dir = d.clone().normalize();
