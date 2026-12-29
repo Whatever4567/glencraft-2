@@ -60,6 +60,42 @@
     const s = (u - beta) / (1 - beta), e = s * s * (3 - 2 * s);
     return [-thc + 2 * thc * e, (0.55 + 0.85 * run) * Math.sin(PI * Math.pow(s, 0.8))];                                // swing: knee folds, foot comes through
   }
+  // ---- pure shared sampler for other rigs: same stride, knees, arms, twist and bounce; never touches player state ----
+  U.sharedLeg = function (u, beta, thc, run, out, i) {
+    if (u < beta) { const a = u / beta; out[i] = thc * (1 - 2 * a); out[i + 1] = 0.06 + (0.10 + 0.22 * run) * Math.sin(PI * a); }
+    else { const s = (u - beta) / (1 - beta), e = s * s * (3 - 2 * s); out[i] = -thc + 2 * thc * e; out[i + 1] = (0.55 + 0.85 * run) * Math.sin(PI * Math.pow(s, 0.8)); }
+    return out;
+  };
+  // phase is normalized [0,1). Output: 0 beta, 1 run, 2 cadence, 3/4 right leg+knee, 5/6 left leg+knee,
+  // 7/8 right/left arm, 9 torso twist, 10 pelvis bounce, 11 torso lean, 12/13 arm signals.
+  U.sharedCycle = function (sp, phase, L, travel, betaIn, out) {
+    const run = sst(1.6, 3.4, sp), beta = betaIn > 0 ? betaIn : 0.60 - 0.30 * run - 0.05 * sst(4.6, 5.8, sp);
+    const thc = Math.asin(clamp(travel / 2 / Math.max(0.05, L), 0, 0.95));
+    out[0] = beta; out[1] = run; out[2] = 1.7 + 0.32 * sp;
+    for (let i = 0; i < 2; i++) {
+      let u = phase + i * 0.5; u -= Math.floor(u);
+      U.sharedLeg(u, beta, thc, run, out, 3 + i * 2);
+      out[3 + i * 2] = -out[3 + i * 2];
+      const wq = u < beta ? 0.5 * u / beta : 0.5 + 0.5 * (u - beta) / (1 - beta), sig = Math.cos(TAU * wq);
+      out[12 + i] = sig; out[7 + i] = -(0.30 + 0.35 * run) * sig - 0.05 * run;
+    }
+    out[9] = out[12] * 0.07;
+    const st = (phase * 2) % 1;
+    out[10] = -(0.035 * run - 0.018 * (1 - run)) * Math.cos(TAU * (st - beta));
+    out[11] = 0.12 * run;
+    return out;
+  };
+  // two-bone sagittal IK, same geometry as postPose: knee points forward
+  U.sharedIK = function (z, down, L1, L2, out, i) {
+    let D = Math.sqrt(z * z + down * down);
+    const lo = Math.abs(L1 - L2) + 0.001, hi = (L1 + L2) * 0.9995;
+    D = clamp(D, lo, hi);
+    const a = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+    const bend = PI - Math.acos(clamp((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2), -1, 1));
+    out[i] = -(Math.atan2(z, down) + a);
+    out[i + 1] = bend;
+    return out;
+  };
   function isWorld(m) { try { return typeof worldModel !== 'undefined' && m === worldModel; } catch (_) { return false; } }
   function shown(m) { for (let o = m; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; }
   // ---- pre-pose: rewrite the leg / arm / torso controls from the shared clock ----

@@ -48,7 +48,7 @@ const SET = {sens: 1.8, pad: 1.8, sfx: 0.8, music: 0.6, fov: 75, bob: 1, touch: 
 try { Object.assign(SET, JSON.parse(localStorage.getItem('glen_set') || '{}')); } catch (_) {}
 function saveSet() { try { localStorage.setItem('glen_set', JSON.stringify(SET)); } catch (_) {} }
 // GLX-B7: one version string, bump on every push
-const GAME_VERSION = '1.2.400';
+const GAME_VERSION = '1.2.401';
 const PERF = !!SET.perf;   // Performance mode (read once at boot; toggling reloads)
 if (PERF || isIOS) TEXSIZE = 256;   // GLX-C30 / v1.2.372: keep smaller tiles on Performance mode & iOS
 
@@ -1777,6 +1777,12 @@ function updateMobs(dt) {
       a.sink = (a.sink || 0) + dt; pos.y -= dt * 1.1;
       if (a.sink > 2.6) { mistPuff(pos.x, pos.y + 2, pos.z, 0x5d6b4a, 4); removeMob(a); continue; }
     }
+    if (a.kind === 'zombie' && window.__glxZombiesAni && window.__glxZombiesAni.speedStep) {
+      if (!a.giant && !a.big && a.aggro > 0 && window.__glxZombiesAni.enabled()) window.__glxZombiesAni.speedStep(a);
+      else if (a.zgSpeedWas) { window.__glxZombiesAni.restoreMobSpeed(a); }
+      a.zgSpeedWas = !!(a.aggro > 0 && !a.giant && !a.big && window.__glxZombiesAni.enabled());
+      if (!(a.aggro > 0) || dead) window.__glxZombiesAni.cancelMelee(a);
+    }
     if (a.kind === 'spider' || a.kind === 'puffer' || a.kind === 'duck') spd = updateCritter(a, dt, dist, dpx, dpz, dy);
     else if (a.kind === 'treeman') spd = updateTreeman(a, dt, dist, dpx, dpz, dy);
     else if (a.hostile) {
@@ -1795,8 +1801,19 @@ function updateMobs(dt) {
         if (a.kind === 'zombie' || a.kind === 'creeper' || a.kind === 'guardian' || a.kind === 'blackskel') {
           spd = dist > (a.kind === 'zombie' ? 1.2 : 1.0) ? a.speed : 0;
           if (a.kind === 'blackskel' && dist < 1.7 && Math.abs(dy) < 1.6 && a.biteCd <= 0) { a.biteCd = 1.0; a.swing = .45; hurt(4, 'A black skeleton cut you down.'); knockPlayer(dpx / (dist || 1), dpz / (dist || 1), 4, 2.5); try { sfx3d('swoosh', pos, 12); } catch (_) {} }
+          const zgA = a.kind === 'zombie' ? window.__glxZombiesAni : null;
+          const zgR = zgA && zgA.meleeStep ? zgA.meleeStep(a, P, dt, true) : -1;
+          if (zgR >= 0 && zgR !== 0) {
+            spd = 0;
+            if (zgR === 1 || zgR === 4) a.ang = zgA.combat.yaw;
+            if (zgR === 2 && canSee(a, 3)) {
+              a['bi'+'teCd'] = 1.4; hurt(5, 'A mossy zombie got you.'); knockPlayer(dpx / (dist || 1), dpz / (dist || 1), 8.5, 4.6); try { shake(0.12, 0.02); } catch (_) {}
+            }
+          }
           if (a.kind === 'zombie' && dist < 1.75 && Math.abs(dy) < 1.6 && a.biteCd <= 0) {
+            if (zgR < 0) {
             a.biteCd = 1.2; hurt(5, 'A mossy zombie got you.'); a.swing = .3; knockPlayer(dpx / (dist || 1), dpz / (dist || 1), 8.5, 4.6); try { shake(0.12, 0.02); } catch (_) {}
+            }
           }
           if (a.kind === 'guardian' && dist < 2.3 && Math.abs(dy) < 2 && a.biteCd <= 0) { a.biteCd = 1.1; a.swing = .4; guardianSwing(a); hurt(8, 'A castle guardian cut you down.'); knockPlayer(dpx / (dist || 1), dpz / (dist || 1), 7, 4); }
         } else {
