@@ -16,7 +16,7 @@
     try {
       var A = W.PATCH_NOTES;
       if (!Array.isArray(A)) return;
-      var idx = A.findIndex(function (n) { return n && n.v === 'v1.2.400'; });
+      var idx = A.findIndex(function (n) { return n && n.v === 'v1.2.401'; });
       if (idx > 0) { var item = A.splice(idx, 1)[0]; A.unshift(item); }
     } catch (_) {}
   }

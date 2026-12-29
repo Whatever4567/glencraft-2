@@ -20,6 +20,12 @@
     if (dt > 0 && (x !== 0 || v !== 0)) { const c = U.cfg, n = Math.ceil(dt / 0.008), h = dt / n; for (let i = 0; i < n; i++) { v += (-c.w * c.w * x - 2 * c.z * c.w * v) * h; x += v * h; } if (Math.abs(x) < 1e-5 && Math.abs(v) < 1e-4) { x = 0; v = 0; } }
     U.x = +x.toFixed(4);
   }
+  function sharedStep(buf, i, dt) {
+    const c = U.cfg; let hx = buf[i], hv = buf[i + 1];
+    if (dt > 0 && (hx !== 0 || hv !== 0)) { const n = Math.ceil(dt / 0.008), h = dt / n; for (let k = 0; k < n; k++) { hv += (-c.w * c.w * hx - 2 * c.z * c.w * hv) * h; hx += hv * h; } if (Math.abs(hx) < 1e-5 && Math.abs(hv) < 1e-4) { hx = 0; hv = 0; } }
+    buf[i] = hx; buf[i + 1] = hv; return hx;
+  }
+  U.sharedStep = sharedStep;
   function apply(cam) {
     if (W.__noAniHurt || x === 0) return;
     try { if (typeof dead !== 'undefined' && dead) return; } catch (_) {}
