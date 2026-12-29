@@ -426,7 +426,7 @@
   function pump() { try { if (genI >= ORDER.length || !E) { pumping = 0; return; } const why = U.why;
       if (why === '' || why === 'paused' || why === 'menu' || why === 'dead') { const k = ORDER[genI], t0 = performance.now(); if (E.prepSlice(k, LOW ? 6 : 8)) { U.gen.push(k); genI++; } U.genMs = Math.max(U.genMs || 0, Math.round(performance.now() - t0)); }
     } catch (e) { ERR('pump', e); genI++; } setTimeout(pump, 40); }
-  function tick() {
+  function tick() { if (window.__glxZombies && window.__glxZombies.active) return;
     try {
       const now = performance.now() / 1000, dt = last ? Math.min(0.5, now - last) : 0.1; last = now;
       const why = gate(); U.why = why;

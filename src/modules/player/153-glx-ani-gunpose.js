@@ -43,25 +43,6 @@
     }
   } catch (e) { ERR('bb', e); }
 
-  // ---------- 0b) third person: the 3P gun is a copy of the FP gun; re-copy it once the FP gun is the real textured model ----------
-  // (copied too early it was an invisible root with the flintlock parts masked by the rifle layer: no gun in the hands)
-  function hasGlb(o, isP) { let n = 0; const re = isP ? /service_pistol/ : /bolt_action_rifle_7_62/; o.traverse(m => { if (m.isMesh && re.test(m.name || '')) n++; }); return n; }
-  function tpFix() {
-    try {
-      if (off() || typeof camMode === 'undefined' || !camMode) return;
-      const hm = typeof heldMesh3p !== 'undefined' ? heldMesh3p : null; if (!hm || !hm.userData || !hm.userData.g3) return;
-      const src = typeof held !== 'undefined' && held && held.children[0]; if (!src || !src.userData || !src.userData.gun || !src.userData.c322) return;
-      const isP = +src.userData.gun === ((typeof IT !== 'undefined' && IT.PISTOL) || 212);
-      const root = hm.children[0];
-      if (root && root.visible && hasGlb(hm, isP)) return;
-      if (!hasGlb(src, isP)) return;
-      if (U.reclone > 40) return;
-      hm.userData.g3 = null;                       // the third-person layer copies the FP gun again on its next frame
-      U.reclone = (U.reclone || 0) + 1;
-      setTimeout(() => { try { const r = hm.children[0]; if (r && !r.visible && hm.visible) { r.visible = true; U.tpShow = (U.tpShow || 0) + 1; } } catch (_) {} }, 120);
-    } catch (e) { ERR('tpFix', e); }
-  }
-
   // ---------- 0c) first person: the glove's own arm bones (clavicle, upper arm, forearm) put back in their bind shape relative
   // to the hand and turned about the wrist toward a low elbow (the left one stretched across the screen to an off-screen shoulder).
   // Bone transforms only; the glove mesh, skin and weights are untouched. The hand bone keeps its exact world pose.
@@ -269,6 +250,6 @@
       f.__aniGunPose = 1; ourR = f; renderer.render = f;
     } catch (e) { ERR('hook', e); }
   }
-  function tick() { try { tickCfg(); attach(); hookRender(); tpFix(); } catch (e) { ERR('tick', e); } }
+  function tick() { try { tickCfg(); attach(); hookRender(); } catch (e) { ERR('tick', e); } }
   tick(); setInterval(tick, 250);
 })(typeof window !== 'undefined' ? window : this);
