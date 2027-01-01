@@ -48,7 +48,7 @@ const SET = {sens: 1.8, pad: 1.8, sfx: 0.8, music: 0.6, fov: 75, bob: 1, touch: 
 try { Object.assign(SET, JSON.parse(localStorage.getItem('glen_set') || '{}')); } catch (_) {}
 function saveSet() { try { localStorage.setItem('glen_set', JSON.stringify(SET)); } catch (_) {} }
 // GLX-B7: one version string, bump on every push
-const GAME_VERSION = '1.2.401';
+const GAME_VERSION = '1.2.402';
 const PERF = !!SET.perf;   // Performance mode (read once at boot; toggling reloads)
 if (PERF || isIOS) TEXSIZE = 256;   // GLX-C30 / v1.2.372: keep smaller tiles on Performance mode & iOS
 
