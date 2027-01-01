@@ -186,7 +186,7 @@
     if (!this.ensure()) return;
     if (this.area === area) return;
     this.area = area;
-    try { this.a.src = BASE + FILES[area] + '?v=1.2.414'; this.a.load(); } catch (e) { ERR('load', e); }
+    try { this.a.src = BASE + FILES[area] + '?v=1.2.415'; this.a.load(); } catch (e) { ERR('load', e); }
   };
   Deck.prototype.play = function () {
     try {
