@@ -48,7 +48,7 @@ const SET = {sens: 1.8, pad: 1.8, sfx: 0.8, music: 0.6, fov: 75, bob: 1, touch: 
 try { Object.assign(SET, JSON.parse(localStorage.getItem('glen_set') || '{}')); } catch (_) {}
 function saveSet() { try { localStorage.setItem('glen_set', JSON.stringify(SET)); } catch (_) {} }
 // GLX-B7: one version string, bump on every push
-const GAME_VERSION = '1.2.407';
+const GAME_VERSION = '1.2.414';
 const PERF = !!SET.perf;   // Performance mode (read once at boot; toggling reloads)
 if (PERF || isIOS) TEXSIZE = 256;   // GLX-C30 / v1.2.372: keep smaller tiles on Performance mode & iOS
 
@@ -833,7 +833,7 @@ function makeTorchModel() {
   flame.scale.set(0.34, 0.5, 1); flame.position.y = 0.82; g.add(flame);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({map: M.glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6}));
   glow.scale.set(0.75, 0.75, 1); glow.position.y = 0.68; g.add(glow);
-  return {g, flame, glow, head};
+  g.userData.torchModel1304 = 1; return {g, flame, glow, head};
 }
 function buildEnt(type, x, y, z) {
   const k = keyOf(x, y, z), meta = entMeta.get(k) || {face: 0};
@@ -6834,6 +6834,7 @@ var FOL361 = (function () {
 
 var chunkST = null, chunkFQ = null;
 function buildChunk(cx, cz) {
+  if (window.__glxWasmTry && window.__glxWasmTry(cx, cz)) return;
   const id = cx * 64 + cz, old = chunkObjs.get(id);
   if (old) { blockGroup.remove(old); old.children.forEach(c => { if (c.isInstancedMesh) c.dispose(); else if (c.geometry) c.geometry.dispose(); }); }
   if (!chunkST) {
@@ -15980,7 +15981,7 @@ void main() {
   const syncEm = () => { for (let i = 0; i < NEM; i++) { const L = EM[i]; if (!L) { uEmL[i] = -1; continue; } const m = L.m, e = m.emissive; uEmL[i] = L.i; if (e) uEm[i].set(e.r, e.g, e.b).multiplyScalar(m.emissiveIntensity === undefined ? 1 : m.emissiveIntensity); else uEm[i].set(0, 0, 0); } };
   const rr = renderer.render.bind(renderer); let fT = 0;
   renderer.render = function (sc, cam) { try { const t = performance.now(); if (t - fT > 250) { fT = t; flush(); } else if (dirtyMip) { renderer.state.bindTexture(T2A, glTex); gl.generateMipmap(T2A); dirtyMip = false; } syncEm(); } catch (e) { if (!C79.e2) { C79.e2 = String(e); console.warn('c79 ta', e); } } return rr(sc, cam); };
-  __TA = window.__TA = {on: true, mat, layers: layers6, info: () => ({layers: layers.length, cap, S, mb: Math.round(cap * S * S * 4 * 1.33 / 1048576), em: EM.length}), flush};
+  __TA = window.__TA = {on: true, mat, layers: layers6, peek: t => typeL.has(t) ? typeL.get(t) : undefined, info: () => ({layers: layers.length, cap, S, mb: Math.round(cap * S * S * 4 * 1.33 / 1048576), em: EM.length}), flush};
   dirtyAll = true;   // chunks built during boot are re-meshed with the shared material
 })();
 /* ---- GLX-C79c: props, mobs and furniture past the fog are skipped at draw time (they were 1-2k extra draw calls when walking), plus a 4 ms mesh budget on phones ---- */
@@ -22568,7 +22569,7 @@ window.__seaCol = () => [42, 98, 186]; /* v1.1.52: one sea colour for the whole 
     const flame = new THREE.Sprite(new THREE.SpriteMaterial({map: M.flameT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true})); flame.scale.set(0.34, 0.5, 1); flame.position.y = 0.82; g.add(flame);
     const core = new THREE.Sprite(new THREE.SpriteMaterial({map: M.coreT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9})); core.scale.set(0.5, 0.55, 1); core.position.y = -0.08; flame.add(core);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({map: M.glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6})); glow.scale.set(0.75, 0.75, 1); glow.position.y = 0.68; g.add(glow);
-    return {g, flame, glow, head}; }
+    g.userData.torchModel1304 = 1; return {g, flame, glow, head}; }
   { const th0 = torchHD, GC = new Map(); torchHD = function () { const r = th0.apply(this, arguments); try { r.g.traverse(c => { if (c.isMesh && c.geometry) { const gm = c.geometry, k = gm.type + JSON.stringify(gm.parameters || {}); let sg = GC.get(k); if (!sg) { sg = gm; sg.userData.shared = 1; GC.set(k, sg); } else if (sg !== gm) { gm.dispose(); c.geometry = sg; } } if (c.isMesh && c.material && !c.material.isSpriteMaterial) c.material.userData.shared = 1; }); } catch (_) {} return r; }; }
   U.torchHD = torchHD;
   try { const mt = makeTorchModel; makeTorchModel = function () { try { return torchHD(); } catch (e) { warn('torch', e); return mt.apply(this, arguments); } }; } catch (e) { warn('torchwrap', e); }
@@ -37917,7 +37918,7 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
   const QS = MS.map(m => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(...m[0]), new THREE.Vector3(...m[1]), new THREE.Vector3(...m[2]))));
   const root = new THREE.Group(); root.name = 'earth324'; scene.add(root); const meshes = new Map(); let fAx = -1, fPiv = '', band = null, TMP = null;
   const drop = k => { try { if (window.__cave1403 && !window.__noCave1403 && window.__cave1403.c324Keep && window.__cave1403.c324Keep.has(k)) return; } catch (_e) {} const g = meshes.get(k); meshes.delete(k); if (!g) return; root.remove(g); g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry) o.geometry.dispose(); }); }; /* v1403-c324-drop */
-  const dropAll = () => { for (const k of [...meshes.keys()]) drop(k); stale.clear(); };
+  const dropAll = () => { for (const k of [...meshes.keys()]) drop(k); stale.clear(); clear324(); };
   U.dirty = new Set(); U.op = new Map(); const eB = {k: null, v: null, m: null}; const stale = new Set();
   // v1.1.38: generated blocks are cached in 8 high slabs per chunk column, so digging, walking and going down rebuild from the cache, not from the noise
   const SL = 8, SW = C + 2, EMPTY_SLAB = new Uint16Array(SW * SL * SW), cache = new Map(); let eV = -1, eL = [];
@@ -38014,11 +38015,56 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
         const Z0e = (typeof __XZ !== 'undefined' && __XZ) ? __XZ : 0; if (ly >= 0 && lx >= 0 && lx < W && lz < D && lz >= Z0e) continue;   /* v1.1.96: surface owns in-bounds Y>=0 */
         const tx = lx - cx * C + C, ty = ly - y0, tz = lz - cz * C + C; if (tx >= C - 1 && tx <= 2 * C && tz >= C - 1 && tz <= 2 * C && ty >= 0 && ty < NB) { TMP[(tx * NB + ty) * PW + tz] = q[3]; if (q[3]) any = true; } } }   /* v1.1.55: placed blocks out on the planet, deep down and in Agartha are drawn (they were drawn as air) */
     return any; }
-  function mesh(ax, piv, cx, cz, y0) { const t0 = performance.now(), k = cx + ',' + cz; drop(k); const fk = fill(ax, piv, cx, cz, y0); U.fm = Math.round(performance.now() - t0); if (!fk) { meshes.set(k, null); return; }
+  let syncEdit324 = false;
+  // earth324 terrain geometry is prepared by the shared WebAssembly worker pool.
+  const async324 = new Map();
+  const urgent324 = new Set();
+  let wake324 = 0;
+  const asyncCtx324 = (ax, piv, y0) => ax + '|' + piv.join() + '|' + y0;
+  function cancel324(k) { const j = async324.get(k); if (!j) return; async324.delete(k); if (window.__glxEarthWasm) window.__glxEarthWasm.cancel(j); }
+  function clear324() { for (const k of [...async324.keys()]) cancel324(k); }
+  const cover324 = () => { const gl = window.__loadFull; return (typeof screen !== 'undefined' && screen === 'loading') || !!(gl && gl.active && !gl.done && !gl.locked); };
+  // Workers finish between frames. Upload finished meshes promptly instead of waiting for the next frame.
+  function wakeMesh324() {
+    if (wake324) return;
+    wake324 = setTimeout(() => {
+      wake324 = 0;
+      if (window.__c317mesh || typeof started === 'undefined' || !started) return;
+      try { if (cover324()) _c324Tick(); else U.tickNow(); } catch (e) { ERR('wasm wake', e); }
+    }, 0);
+  }
+  // How many chunks of the ring around the player are still missing or out of date.
+  let SKIPF324 = null;
+  U.nearLeft = (R) => {
+    if (!root.visible || band === null || U.wv !== world || !SKIPF324) return -1;
+    const pcx = Math.floor(P.x / C), pcz = Math.floor(P.z / C); let n = 0;
+    for (let cx = pcx - R; cx <= pcx + R; cx++) for (let cz = pcz - R; cz <= pcz + R; cz++) {
+      if (SKIPF324(cx, cz)) continue;
+      const k = cx + ',' + cz;
+      if (!meshes.has(k) || U.dirty.has(k) || stale.has(k)) n++;
+    }
+    return n;
+  };
+  function submit324(ax, piv, cx, cz, y0) {
+    const api = window.__glxEarthWasm;
+    if (!api || !api.enabled()) return null;
+    if (!fill(ax, piv, cx, cz, y0)) return null;
+    const sv = [world, W, H, D], cc = window.__caveCull, prev = window.__c317mesh;
+    let j = null;
+    try {
+      world = TMP; W = PW; H = NB; D = PW; window.__caveCull = null; window.__c317mesh = 1;
+      j = api.submit(wakeMesh324);
+    } finally { world = sv[0]; W = sv[1]; H = sv[2]; D = sv[3]; window.__caveCull = cc; window.__c317mesh = prev; }
+    if (j) { j.context = asyncCtx324(ax, piv, y0); j.world = sv[0]; j.earth = E(); async324.set(cx + ',' + cz, j); }
+    return j;
+  }
+
+  function mesh(ax, piv, cx, cz, y0) { const t0 = performance.now(), k = cx + ',' + cz; drop(k); const fk = fill(ax, piv, cx, cz, y0); U.fm = Math.round(performance.now() - t0); if (!fk) { cancel324(k); meshes.set(k, null); return; }
+    const prepared = async324.get(k); async324.delete(k);
     const sv = [world, W, H, D], cc = window.__caveCull, o = chunkObjs.get(65), ol = chunkLists.get(65); let g = null;
     chunkObjs.delete(65); chunkLists.delete(65); window.__caveCull = null; window.__c317mesh = 1;
-    try { world = TMP; W = PW; H = NB; D = PW; __bcBase(1, 1); g = chunkObjs.get(65); } catch (e) { ERR('bc', e); }
-    finally { world = sv[0]; W = sv[1]; H = sv[2]; D = sv[3]; window.__caveCull = cc; window.__c317mesh = 0; chunkObjs.delete(65); chunkLists.delete(65); if (o) chunkObjs.set(65, o); if (ol) chunkLists.set(65, ol); }
+    try { world = TMP; W = PW; H = NB; D = PW; if (prepared && window.__glxEarthWasm && prepared.context === asyncCtx324(ax, piv, y0) && prepared.world === sv[0] && prepared.earth === E() && !urgent324.has(k) && !syncEdit324) window.__glxEarthWasm.active = prepared; __bcBase(1, 1); g = chunkObjs.get(65); } catch (e) { ERR('bc', e); }
+    finally { if (prepared && window.__glxEarthWasm) { if (window.__glxEarthWasm.active === prepared) window.__glxEarthWasm.active = null; window.__glxEarthWasm.cancel(prepared); } world = sv[0]; W = sv[1]; H = sv[2]; D = sv[3]; window.__caveCull = cc; window.__c317mesh = 0; chunkObjs.delete(65); chunkLists.delete(65); if (o) chunkObjs.set(65, o); if (ol) chunkLists.set(65, ol); }
     if (!g) { meshes.set(k, null); return; } blockGroup.remove(g); g.matrixAutoUpdate = true; g.position.set(cx * C - C - piv[0], y0 - piv[1], cz * C - C - piv[2]); g.updateMatrix(); root.add(g); g.updateMatrixWorld(true); meshes.set(k, g); U.meshed++; U.ms = Math.round(performance.now() - t0); (U.mt = U.mt || []).push([U.ms, U.fm]); if (U.mt.length > 400) U.mt.shift(); }
   U.mesh = mesh;
   let _tpcSkip = 0;
@@ -38035,18 +38081,57 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
       const Z0s = (typeof __XZ !== 'undefined' && __XZ) ? __XZ : 0, upS = e.flat && P.y >= 12; if (U.opW !== world) { U.opW = world; U.op.clear(); } const OPEN = (cx, cz) => { const k = cx + ',' + cz; let o = U.op.get(k); if (o === undefined) { o = false; for (let x = cx * C; x < cx * C + C && !o; x++) for (let z = cz * C; z < cz * C + C; z++) { const b = world[idx(x, 0, z)]; if (!b || b === T.WATER || b === T.LAVA) { o = true; break; } } U.op.set(k, o); } return o; }; if (upS && P.y >= 14 && P.x >= 2 && P.x < W - 2 && P.z >= Z0s + 2 && P.z < D - 2 && !OPEN(pcx, pcz)) { root.visible = false; U.skipUp = true; U.hold = false; return; } const __onSurf324 = (() => { try { if (typeof solidTop !== 'function') return true; return !(P.y < solidTop(P.x, P.z) - 3); } catch (_) { return true; } })(); const SKIP = (cx, cz) => upS && __onSurf324 && cx * C >= 0 && (cx + 1) * C <= W && cz * C >= Z0s && (cz + 1) * C <= D && !OPEN(cx, cz); U.skipUp = upS;
       const _lx = _tpc ? -Math.sin(P.yaw || 0) : 0, _lz = _tpc ? -Math.cos(P.yaw || 0) : 0; /* GLX-TPCAVEPERF */
       try { for (const k of meshes.keys()) { const pp = k.split(','); const cxm = +pp[0], czm = +pp[1]; const md = chunkSkipMode389(cxm, czm); if (deepMode389.has(k) && deepMode389.get(k) !== md) stale.add(k); deepMode389.set(k, md); } } catch (_) {}
-      const want = []; for (let cx = pcx - RN; cx <= pcx + RN; cx++) for (let cz = pcz - RN; cz <= pcz + RN; cz++) { const k = cx + ',' + cz; if (SKIP(cx, cz)) continue; if (!meshes.has(k) || U.dirty.has(k) || stale.has(k)) { const _d = Math.hypot(cx - pcx, cz - pcz); const _face = (_tpc && _d > 2.1) ? 0.45 * Math.max(0, ((cx - pcx) * _lx + (cz - pcz) * _lz) / _d) : 0; want.push([_d - _face - (U.dirty.has(k) ? 99 : 0) + (stale.has(k) && meshes.get(k) ? 0.5 : 0), cx, cz, k]); } } try { const _K1403 = window.__cave1403 && !window.__noCave1403 && window.__cave1403.c324Keep; if (_K1403 && _K1403.size) { for (const k of _K1403) { if (SKIP.apply(null, k.split(',').map(Number))) continue; if (!meshes.has(k) || U.dirty.has(k) || stale.has(k)) { const p = k.split(','), cx = +p[0], cz = +p[1]; want.push([Math.hypot(cx - pcx, cz - pcz) - (U.dirty.has(k) ? 99 : 0), cx, cz, k]); } } } } catch (_e) {} /* v1.2.383: 360-deg immediate ring priority */
+      SKIPF324 = SKIP; const want = []; for (let cx = pcx - RN; cx <= pcx + RN; cx++) for (let cz = pcz - RN; cz <= pcz + RN; cz++) { const k = cx + ',' + cz; if (SKIP(cx, cz)) continue; if (!meshes.has(k) || U.dirty.has(k) || stale.has(k)) { const _d = Math.hypot(cx - pcx, cz - pcz); const _face = (_tpc && _d > 2.1) ? 0.45 * Math.max(0, ((cx - pcx) * _lx + (cz - pcz) * _lz) / _d) : 0; want.push([_d - _face - (U.dirty.has(k) ? 99 : 0) + (stale.has(k) && meshes.get(k) ? 0.5 : 0), cx, cz, k]); } } try { const _K1403 = window.__cave1403 && !window.__noCave1403 && window.__cave1403.c324Keep; if (_K1403 && _K1403.size) { for (const k of _K1403) { if (SKIP.apply(null, k.split(',').map(Number))) continue; if (!meshes.has(k) || U.dirty.has(k) || stale.has(k)) { const p = k.split(','), cx = +p[0], cz = +p[1]; want.push([Math.hypot(cx - pcx, cz - pcz) - (U.dirty.has(k) ? 99 : 0), cx, cz, k]); } } } } catch (_e) {} /* v1.2.383: 360-deg immediate ring priority */
       want.sort((a, b) => a[0] - b[0]); const mk = pcx + ',' + pcz, near = want.filter(q => q[0] < 1.5).length; U.hold = _tpc ? (!meshes.has(mk) && !SKIP(pcx, pcz)) : ((!meshes.has(mk) && !SKIP(pcx, pcz)) || near > 0);
       const t1 = performance.now(), _tpBurst = _tpc && window.__tpCavePerf && window.__tpCavePerf.burstUntil > t1;
       const _pg = window.__glxPerfGuard383;
       let bud = _tpBurst ? (PH ? 9 : 14) : (U.hold ? (PH ? 7 : 11) : (PH ? 5.2 : 7.5));
       if (_pg) { bud = _pg.budget(bud, U.hold); if (bud <= 0) { U.n = meshes.size; U.band = band; U.mk = meshes.has(mk); U.tk = 0; return; } }
-      for (let i = 0; i < want.length && performance.now() - t1 < bud; i++) { const q = want[i]; if (!ready(ax, piv, q[1], q[2], band, t1, bud)) break; if (i > 0 && !(U.hold && q[0] < 1.5) && performance.now() - t1 + (U.ema || 3.5) > bud) { U.defer = (U.defer || 0) + 1; break; } U.dirty.delete(q[3]); stale.delete(q[3]); mesh(ax, piv, q[1], q[2], band); window.__lastChunkBuildMs = performance.now(); U.ema = U.ema ? U.ema * 0.8 + U.ms * 0.2 : U.ms; } U.n = meshes.size; U.band = band; U.mk = meshes.has(mk); U.tk = Math.round(performance.now() - t1); } catch (e) { ERR('loop', e); } }
+      const cov324 = cover324();
+      if (cov324) bud = Math.max(bud, 40);
+      const wasmApi = window.__glxEarthWasm, wasmOn = !!(wasmApi && wasmApi.enabled());
+      if (wasmOn && async324.size) {
+        const rank324 = k => urgent324.has(k) ? -1 : ((async324.get(k) || {}).state === 'ready' ? 0 : 1);
+        want.sort((a, b) => rank324(a[3]) - rank324(b[3]));
+      }
+      if (async324.size) { const wanted324 = new Set(want.map(q => q[3])); for (const [jk, j] of async324) if (!wasmOn || !wanted324.has(jk) || j.context !== asyncCtx324(ax, piv, band) || j.world !== world || j.earth !== e) cancel324(jk); }
+      for (let i = 0; i < want.length && performance.now() - t1 < bud; i++) { const q = want[i];
+        const edit324 = urgent324.has(q[3]);
+        let pending324 = async324.get(q[3]);
+        if (edit324 && pending324) { cancel324(q[3]); pending324 = null; }
+        if (pending324 && pending324.state === 'wait') {
+          if (performance.now() - pending324.at < 2000) continue;
+          U.defer = (U.defer || 0) + 1;
+        }
+        if (wasmOn && !edit324 && !pending324 && async324.size >= (cov324 ? 12 : 8)) continue;
+        if (!ready(ax, piv, q[1], q[2], band, t1, bud)) break;
+        if (i > 0 && !cov324 && !(wasmOn && !pending324) && !(U.hold && q[0] < 1.5) && performance.now() - t1 + (U.ema || 3.5) > bud) { U.defer = (U.defer || 0) + 1; break; }
+        if (wasmOn && !edit324 && !pending324) { pending324 = submit324(ax, piv, q[1], q[2], band); if (pending324) continue; }
+        U.dirty.delete(q[3]); stale.delete(q[3]); urgent324.delete(q[3]);
+        syncEdit324 = edit324;
+        try { mesh(ax, piv, q[1], q[2], band); } finally { syncEdit324 = false; }
+        window.__lastChunkBuildMs = performance.now(); U.ema = U.ema ? U.ema * 0.8 + U.ms * 0.2 : U.ms; } U.n = meshes.size; U.band = band; U.mk = meshes.has(mk); U.tk = Math.round(performance.now() - t1); } catch (e) { ERR('loop', e); } }
+  U.queueWasmRebuild = (ax, piv, cx, cz, y0) => {
+    try {
+      if (!window.__glxEarthWasm || !window.__glxWasmEngine || !window.__glxWasmEngine.on || window.__noWasmMesh || !started || DIM.cur || !root.visible) return false;
+      if (band === null || y0 !== band || fPiv !== ax + ':' + piv.join() || U.wv !== world) return false;
+      const pcx = Math.floor(P.x / C), pcz = Math.floor(P.z / C), k = cx + ',' + cz;
+      if (Math.max(Math.abs(cx - pcx), Math.abs(cz - pcz)) > RN) return false;
+      // Preserve direct rebuilding for chunks that the normal streamer may skip.
+      const ee = E(), z0 = (typeof __XZ !== 'undefined' && __XZ) ? __XZ : 0;
+      if (ee && ee.flat && P.y >= 12 && cx * C >= 0 && (cx + 1) * C <= W && cz * C >= z0 && (cz + 1) * C <= D) return false;
+      cancel324(k);
+      stale.add(k);
+      wakeMesh324();
+      return true;
+    } catch (_) { return false; }
+  };
+  U.coverTick = () => { if (!window.__c317mesh && cover324()) _c324Tick(); };
   U.tickNow = _c324Tick; U.RN = () => RN; /* v1.2.383: rAF-driven via __glxPerfGuard383, fallback timer only if guard inactive */
   setInterval(() => { if (window.__glxPerfGuard383 && window.__glxPerfGuard383.active) return; if (window.__noTpCavePerf && (++_tpcSkip & 1)) return; _c324Tick(); }, PH ? 120 : 55);
   setTimeout(() => { try { const up = updatePlayer; updatePlayer = function (dt) { try { const e = E(); if (U.hold && root.visible && !flying && e) { const w = F().pw(); const al = e.alt(w.x, w.y, w.z); if (al < 60 && al > -60 && P.vy < 0 && (U.hf || 0) < 90) { P.vy = 0; U.held = (U.held || 0) + 1; U.hf = (U.hf || 0) + 1; } } else U.hf = 0; } catch (_) {} return up.apply(this, arguments); }; } catch (e) { ERR('hold', e); } }, 3200);
   // blocks you dig or place out on the planet: redraw that chunk
-  try { const s0 = setB; setB = function (x, y, z, v) { const r = s0.apply(this, arguments); try { if (y >= 0 && y <= 1) { try { const ck = Math.floor(x / C) + ',' + Math.floor(z / C); U.op.delete(ck); U.dirty.add(ck); } catch (_) {} const t = '|' + Math.floor(x / C) + ',' + Math.floor(z / C) + ','; for (const kk of [...cache.keys()]) if (kk.includes(t)) cache.delete(kk); } } catch (_) {} try { const f = F(); if (f && on() && meshes.size) { const mx = ((Math.floor(x) % C) + C) % C, mz = ((Math.floor(z) % C) + C) % C; for (const [ax, az] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if ((ax === 0 || (ax > 0 ? mx === C - 1 : mx === 0)) && (az === 0 || (az > 0 ? mz === C - 1 : mz === 0))) U.dirty.add(Math.floor((Math.floor(x) + ax) / C) + ',' + Math.floor((Math.floor(z) + az) / C)); } } catch (_) {} return r; }; } catch (e) { ERR('setB', e); }
+  try { const s0 = setB; setB = function (x, y, z, v) { const r = s0.apply(this, arguments); try { if (y >= 0 && y <= 1) { try { const ck = Math.floor(x / C) + ',' + Math.floor(z / C); U.op.delete(ck); U.dirty.add(ck); if (P && Math.abs(x - P.x) <= C && Math.abs(z - P.z) <= C) { urgent324.add(ck); cancel324(ck); } } catch (_) {} const t = '|' + Math.floor(x / C) + ',' + Math.floor(z / C) + ','; for (const kk of [...cache.keys()]) if (kk.includes(t)) cache.delete(kk); } } catch (_) {} try { const f = F(); if (f && on() && meshes.size) { const mx = ((Math.floor(x) % C) + C) % C, mz = ((Math.floor(z) % C) + C) % C; for (const [ax, az] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if ((ax === 0 || (ax > 0 ? mx === C - 1 : mx === 0)) && (az === 0 || (az > 0 ? mz === C - 1 : mz === 0))) { const ek324 = Math.floor((Math.floor(x) + ax) / C) + ',' + Math.floor((Math.floor(z) + az) / C); U.dirty.add(ek324); cancel324(ek324); if (Math.abs(x - P.x) <= C && Math.abs(z - P.z) <= C) urgent324.add(ek324); } } } catch (_) {} return r; }; } catch (e) { ERR('setB', e); }
   // no grey ground fog in space or near the Moon and Mars
   const spaceNow = () => { try { const f = F(), b = f && f.body; if (!on() || DIM.cur || !f) return false; if (b === 'moon' || b === 'mars') return true; const w = f.pw(); return !!(E() && E().space(w.x, w.y, w.z)); } catch (_) { return false; } };
   try { const us = updateSky; updateSky = function () { const r = us.apply(this, arguments); try { const fg = scene.fog; if (fg && spaceNow()) { fg.near = Math.max(fg.near, 260); fg.far = Math.max(fg.far, 1400); fg.color.setHex(0x05060a); U.fogN = (U.fogN || 0) + 1; } } catch (e) { ERR('fog', e); } return r; }; } catch (e) { ERR('fog0', e); }
@@ -51268,7 +51353,7 @@ window.__SSPAL = {"mercury": "lpWVlpSVmZiYlJOUkZCQk5KQlpWTm5qZmpmYm5qYo6KgpaSjoq
       const ro = ps.reduce((a, o) => Math.max(a, o.renderOrder || 0), 0); out.push({geo, mat, ro}); }
     return out; }
   U.parts = 0;
-  U.merge = (g, key) => { const sc = scan(g); if (!sc) return false; const k2 = key + '|' + sc.mats.map(x => x.uuid).join(','); let r = MG.get(k2);
+  U.merge = (g, key) => { if (!g || g.isCamera || g.isScene) return false; const sc = scan(g); if (!sc) return false; const k2 = key + '|' + sc.mats.map(x => x.uuid).join(','); let r = MG.get(k2);
     if (!r) { r = bake(g, sc.parts, sc.mats); MG.set(k2, r); U.merged = MG.size; } else U.mergeHit++;
     U.parts += sc.parts.length; for (const o of sc.parts) { if (!(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose(); }
     for (const c of g.children.slice()) g.remove(c); for (const q of r) { const mesh = new THREE.Mesh(q.geo, q.mat); mesh.renderOrder = q.ro; g.add(mesh); } g.userData.merged1222 = r.length; return true; };

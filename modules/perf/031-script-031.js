@@ -69,7 +69,18 @@
         const sc = k === 'mossy' ? -d * 0.6 - (q.hi - q.lo) * 4 + Math.min(q.c - SEA, 50) * 4 : -d - (q.hi - q.lo) * 5; if (sc > bs) { bs = sc; best = [X, Z]; } }
       if (best) { x = best[0]; z = best[1]; } else if (nearSpawn && nearSpawn(x, z)) { const dx = x - sp[0], dz = z - sp[2], L = Math.hypot(dx, dz) || 1, R = (exclR || 90) + 28; x = Math.round(sp[0] + dx / L * R); z = Math.round(sp[2] + dz / L * R); }
       (U.placed = U.placed || {})[k] = {map: t0, at: [x, z]}; return [x, z]; } catch (e) { ERR('target', e); return null; } };
-  U.blackC = () => { if (!on()) return null; const q = U.xz('black'); return q && offGrid(q[0], q[1]) ? ['black', OS.black ? OS.black.X : q[0], OS.black ? OS.black.Z : q[1]] : null; };
+  let _bcQ = null, _bcW = -1, _bcD = -1, _bcLa = NaN, _bcLo = NaN, _bcS = null, _bcLat = NaN, _bcLon = NaN;
+  U.blackC = () => {
+    if (!on()) return null;
+    const c3 = WIN.__c339, s = U.SITES.black;
+    if (c3 && s && _bcQ && _bcW === W && _bcD === D && _bcLa === c3.LAT0 && _bcLo === c3.LON0 && _bcS === s && s[0] === _bcLat && s[1] === _bcLon && !DISC_SITES.black) {
+      if (!offGrid(_bcQ[0], _bcQ[1])) return null;
+      return ['black', OS.black ? OS.black.X : _bcQ[0], OS.black ? OS.black.Z : _bcQ[1]];
+    }
+    const q = U.xz('black');
+    if (q && c3) { _bcQ = q; _bcW = W; _bcD = D; _bcLa = c3.LAT0; _bcLo = c3.LON0; _bcS = s; if (s) { _bcLat = s[0]; _bcLon = s[1]; } }
+    return q && offGrid(q[0], q[1]) ? ['black', OS.black ? OS.black.X : q[0], OS.black ? OS.black.Z : q[1]] : null;
+  };
   U.castles = () => { const out = []; try { for (const c of (typeof g9castles !== 'undefined' && g9castles) || []) out.push([c[0], c[1], c[2]]); } catch (_) {} if (!on()) return out;
     for (const k of U.OFF) { if (out.some(c => c[0] === k)) continue; const q = U.xz(k); if (q && offGrid(q[0], q[1])) out.push([k, OS[k] ? OS[k].X : q[0], OS[k] ? OS[k].Z : q[1]]); } return out; };
   const OS = {};   // off-grid sites once built: {X, Z, gy, ...}
@@ -319,7 +330,19 @@
     return y > t - 3 ? (T.DIRT || 2) : (T.STONE || 3); }
   function blk(S, x, y, z) { const dx = x - S.X, dz = z - S.Z; if (dx < -S.RM || dx > S.RM || dz < -S.RM || dz > S.RM) return undefined;
     const m = S.M.get(((dx + RMAX) * N + (dz + RMAX)) * 256 + y); if (m !== undefined) return m; return ground(S, x, y, z); }
-  U.blk = (x, y, z) => { for (const k of U.OFF) { const S = OS[k]; if (S) { const q = blk(S, x, y, z); if (q !== undefined) return q; } } return undefined; };
+  let _mbX = NaN, _mbZ = NaN, _mbV = true, _mbA = null, _mbB = null, _mbC = null;
+  /* false only when no off-grid site can cover this column */
+  U.mayBlk = (x, z) => {
+    const L = U.OFF;
+    if (L.length !== 3 || L[0] !== 'black' || L[1] !== 'clanIre' || L[2] !== 'clanEA') return true;
+    const A = OS.black, B = OS.clanIre, C = OS.clanEA;
+    if (x === _mbX && z === _mbZ && A === _mbA && B === _mbB && C === _mbC) return _mbV;
+    _mbX = x; _mbZ = z; _mbA = A; _mbB = B; _mbC = C;
+    _mbV = (A !== undefined && A !== null && inS(A, x, z)) || (B != null && inS(B, x, z)) || (C != null && inS(C, x, z));
+    return _mbV;
+  };
+  const inS = (S, x, z) => { const dx = x - S.X, dz = z - S.Z; return !(dx < -S.RM || dx > S.RM || dz < -S.RM || dz > S.RM); };
+  U.blk = (x, y, z) => { if (!U.mayBlk(x, z)) return undefined; const L = U.OFF; for (let i = 0; i < L.length; i++) { const S = OS[L[i]]; if (S) { const q = blk(S, x, y, z); if (q !== undefined) return q; } } return undefined; };
   U.outside = (x, z) => { try { if (!on() || !offGrid(x, z)) return false; for (const k of U.OFF) { const S = OS[k]; if (S && Math.abs(x - S.X) <= S.RM + 4 && Math.abs(z - S.Z) <= S.RM + 4) return true; } return false; } catch (_) { return false; } };
   U.groundAt = (x, z) => { x = Math.floor(x); z = Math.floor(z); for (let y = H - 2; y > 1; y--) { let b = 0; try { b = getB(x, y, z); } catch (_) {} if (b && b !== T.WATER && b !== T.LAVA && !(typeof PLANT !== 'undefined' && PLANT[b] === 1) && !(LEAFY && LEAFY[b])) return y + 1; } return SEA + 1; };
   function buildAll(f0) { for (const k of U.OFF) { const q = U.xz(k); if (q && offGrid(q[0], q[1])) build(k, f0); else delete OS[k]; } }

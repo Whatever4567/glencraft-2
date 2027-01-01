@@ -148,6 +148,7 @@
     try {
       if (typeof getB === 'function' && !getB.__glxOffgridV1) {
         var g0 = getB;
+        var _ogX = NaN, _ogZ = NaN, _ogL = null, _ogSeen = [];
         var gf = function (x, y, z) {
           var arr = WIN.__glxOffgridLayers;
           var al = arr ? arr.length : 0;
@@ -171,11 +172,29 @@
               if (ix >= box[0] && ix <= box[1] && iz >= box[2] && iz <= box[3]) {
                 var e1 = WIN.__c320;
                 if (e1 && e1.edits && e1.edits.size) {
-                  var ev = e1.edits.get(ix + ',' + iy + ',' + iz);
+                  var ev = WIN.__glxEditAt ? WIN.__glxEditAt(e1.edits, ix, iy, iz) : e1.edits.get(ix + ',' + iy + ',' + iz);
                   if (ev !== undefined) return ev;
                 }
-                var q = offgridRead(ix, iy, iz);
-                if (q >= 0) return q;
+                var hit;
+                if (ix === _ogX && iz === _ogZ) {
+                  hit = _ogL;
+                  if (hit === null) { for (var oj = 0; oj < al; oj++) if (arr[oj] !== _ogSeen[oj]) { hit = undefined; break; } }
+                  else hit = undefined;
+                }
+                if (hit === undefined) {
+                  _ogX = ix; _ogZ = iz; _ogL = null;
+                  if (_ogSeen.length !== al) _ogSeen.length = 0;
+                  for (var ok = 0; ok < al; ok++) {
+                    _ogSeen[ok] = arr[ok];
+                    var OL = arr[ok];
+                    if (_ogL === null && !(ix < OL.minX || ix > OL.maxX || iz < OL.minZ || iz > OL.maxZ)) _ogL = OL;
+                  }
+                  hit = _ogL;
+                }
+                if (hit !== null) {
+                  var q = offgridRead(ix, iy, iz);
+                  if (q >= 0) return q;
+                }
               }
             }
           }

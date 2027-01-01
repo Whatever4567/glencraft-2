@@ -229,7 +229,10 @@
   }
   function hookRender() {
     try {
-      if (typeof renderer === 'undefined' || !renderer || typeof renderer.render !== 'function' || renderer.render.__mobLag391) return;
+      if (typeof renderer === 'undefined' || !renderer || typeof renderer.render !== 'function') return;
+      if (renderer.render.__mobLag391) { renderer.__mobLag391Installed = 1; return; }
+      /* Root lag fix: see glx-foliage-bend-394. Install the governor wrapper once per renderer, never re-stack it. */
+      if (renderer.__mobLag391Installed) return;
       var orig = renderer.render;
       var w = function (sc, cam) {
         try { if (typeof scene !== 'undefined' && sc === scene && typeof camera !== 'undefined' && cam === camera) govern(cam); } catch (_) {}
@@ -237,6 +240,7 @@
       };
       w.__mobLag391 = 1;
       renderer.render = w;
+      renderer.__mobLag391Installed = 1;
     } catch (e) { U.err = String(e); }
   }
 

@@ -150,8 +150,7 @@
     }
     out[0] = r; out[1] = g; out[2] = b;
   }
-  function makeTex() {
-    if (TEX) return TEX;
+  function atlasPixels() {
     var S = 2048;
     var diff = new Uint8Array(S * S * 4), bump = new Uint8Array(S * S * 4);
     var px = [0, 0, 0, 0.5];
@@ -165,6 +164,14 @@
         bump[o] = bump[o + 1] = bump[o + 2] = bv; bump[o + 3] = 255;
       }
     }
+    return [diff, bump];
+  }
+  var BAKE = null;
+  try { if (WIN.__glxAtlasBake) BAKE = WIN.__glxAtlasBake.create({ id: 'atlas311', fns: [hash, noise, fbm, clamp01, settAt, tilePixel, atlasPixels], vars: { SETTS: SETTS }, paint: atlasPixels, count: 2, len: 2048 * 2048 * 4, eager: true }); } catch (_) { BAKE = null; }
+  function makeTex() {
+    if (TEX) return TEX;
+    var S = 2048;
+    var A = BAKE ? BAKE.take() : atlasPixels(), diff = A[0], bump = A[1];
     var map = new T3.DataTexture(diff, S, S, T3.RGBAFormat);
     var bmp = new T3.DataTexture(bump, S, S, T3.RGBAFormat);
     map.needsUpdate = true; bmp.needsUpdate = true;
@@ -174,6 +181,7 @@
     map.minFilter = T3.LinearMipmapLinearFilter; bmp.minFilter = T3.LinearMipmapLinearFilter;
     map.magFilter = T3.LinearFilter; bmp.magFilter = T3.LinearFilter;
     TEX = { map: map, bump: bmp };
+    if (BAKE) BAKE.bind(map, bmp);
     return TEX;
   }
   var MAT = null;
@@ -182,6 +190,7 @@
     var t = makeTex();
     MAT = new T3.MeshPhongMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 0.012, vertexColors: true, shininess: 14, specular: 0x1a1612 });
     MAT.name = 'hn375_atlas';
+    if (BAKE) BAKE.hold(MAT);
     return MAT;
   }
 

@@ -60,11 +60,18 @@
   var VOX = new Map();     /* key -> block id (0 = cleared air) */
   var COLS = new Set();    /* columns touched */
   function vkey(x, y, z) { return x + ',' + y + ',' + z; }
-  function ckey(x, z) { return x + ',' + z; }
+  /* numeric column key + bounding box: the getB overlay tests this set on every block read */
+  var LM_X0 = Infinity, LM_X1 = -Infinity, LM_Z0 = Infinity, LM_Z1 = -Infinity;
+  function ckey(x, z) { return (x + 65536) * 131072 + (z + 65536); }
+  function colHas(x, z) {
+    if (x < LM_X0 || x > LM_X1 || z < LM_Z0 || z > LM_Z1) return false;
+    return COLS.has(ckey(x, z));
+  }
   function put(x, y, z, b) {
     if (y < 1 || y >= H) return;
     VOX.set(vkey(x, y, z), b);
     COLS.add(ckey(x, z));
+    if (x < LM_X0) LM_X0 = x; if (x > LM_X1) LM_X1 = x; if (z < LM_Z0) LM_Z0 = z; if (z > LM_Z1) LM_Z1 = z;
   }
 
   /* ---------- site suitability ---------- */
@@ -342,9 +349,9 @@
   function overlay(x, y, z, base) {
     if (!U.planned || !COLS.size) return base;
     x = Math.floor(x); z = Math.floor(z); y = Math.floor(y);
+    if (!colHas(x, z)) return base;
     /* v1.2.377: old Oak Woods square stalls, well, banner and signpost stay out of the sculpted valley. */
     try { var dmV = WIN.__discMap364; if (dmV && dmV.valleyHas377 && dmV.valleyHas377(x, z)) return base; } catch (_) {}
-    if (!COLS.has(ckey(x, z))) return base;
     var v = VOX.get(vkey(x, y, z));
     if (v === undefined) return base;
     U.hits++;
@@ -364,7 +371,7 @@
         var f = (function (prev) {
           var g = function (x, y, z) {
             var b = prev.apply(this, arguments);
-            if (!U.planned) return b;
+            if (!U.planned || x < LM_X0 || x >= LM_X1 + 1 || z < LM_Z0 || z >= LM_Z1 + 1) return b;
             try { if (!home()) return b; return overlay(x, y, z, b); } catch (er) { ERR('earth', er); return b; }
           };
           for (var k in prev) g[k] = prev[k];
@@ -389,7 +396,7 @@
         if (!U.planned || !COLS.size) return b;
         var xi = x | 0, zi = z | 0;
         if (x < 0 && x !== xi) xi--; if (z < 0 && z !== zi) zi--;
-        if (!COLS.has(ckey(xi, zi))) return b;
+        if (!colHas(xi, zi)) return b;
         try {
           if (!home()) return b;
           var yi = Math.floor(y);
@@ -453,5 +460,5 @@
     } catch (er) { ERR('tick', er); }
   }, 700);
 
-  U.replan = function () { VOX.clear(); COLS.clear(); SITES.length = 0; U.sites = []; U.planned = 0; stampedWorld = null; };
+  U.replan = function () { VOX.clear(); COLS.clear(); LM_X0 = LM_Z0 = Infinity; LM_X1 = LM_Z1 = -Infinity; SITES.length = 0; U.sites = []; U.planned = 0; stampedWorld = null; };
 })(typeof window !== 'undefined' ? window : this);

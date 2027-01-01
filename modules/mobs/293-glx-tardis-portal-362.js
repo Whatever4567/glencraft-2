@@ -188,7 +188,11 @@
     clearQuad.frustumCulled = false;
     clearScene.add(clearQuad);
 
-    vcam = camera.clone();
+    /* Shallow copy of the camera. Camera.clone() in this THREE build ignores its argument and always
+       deep-copies, which dragged in the ~300 first-person arm/hand children and JSON-serialised their
+       userData (arm rigs, meshes, textures), freezing the game. The portal camera is only a render
+       viewpoint, refreshed by copyCam, so copy it without its children. */
+    vcam = new camera.constructor().copy(camera, false);
     try {
       var gl = renderer.getContext();
       var attrs = gl.getContextAttributes() || {};

@@ -67,8 +67,7 @@
     var tone = (hash(col, seg, seed + 3) - 0.5) * 2;
     return prof * ends * (0.55 + 0.45 * tone) * (tone > -0.2 ? 1 : -1) - (d > 0.42 ? 0.12 : 0);
   }
-  function makeTex() {
-    if (TEX) return TEX;
+  function atlasPixels() {
     var S = 2048, T = 512;
     var d = new Uint8Array(S * S * 4);
     for (var y = 0; y < S; y++) {
@@ -174,18 +173,27 @@
         d[i + 3] = 255;
       }
     }
-    var t = new T3.DataTexture(d, S, S, T3.RGBAFormat);
-    t.wrapS = t.wrapT = T3.ClampToEdgeWrapping;
-    t.needsUpdate = true;
     var bd = new Uint8Array(S * S * 4);
     for (var j = 0; j < d.length; j += 4) {
       var lum = (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11);
       bd[j] = bd[j + 1] = bd[j + 2] = lum; bd[j + 3] = 255;
     }
+    return [d, bd];
+  }
+  var BAKE = null;
+  try { if (WIN.__glxAtlasBake) BAKE = WIN.__glxAtlasBake.create({ id: 'atlas309', fns: [hash, noise, fbm, strokes, atlasPixels], vars: { TILE: TILE }, paint: atlasPixels, count: 2, len: 2048 * 2048 * 4 }); } catch (_) { BAKE = null; }
+  function makeTex() {
+    if (TEX) return TEX;
+    var S = 2048;
+    var A = BAKE ? BAKE.take() : atlasPixels(), d = A[0], bd = A[1];
+    var t = new T3.DataTexture(d, S, S, T3.RGBAFormat);
+    t.wrapS = t.wrapT = T3.ClampToEdgeWrapping;
+    t.needsUpdate = true;
     var bump = new T3.DataTexture(bd, S, S, T3.RGBAFormat);
     bump.wrapS = bump.wrapT = T3.ClampToEdgeWrapping;
     bump.needsUpdate = true;
     TEX = { map: t, bump: bump };
+    if (BAKE) BAKE.bind(t, bump);
     return TEX;
   }
   var MAT = null;
@@ -194,6 +202,7 @@
     var tx = makeTex();
     MAT = new T3.MeshPhongMaterial({ map: tx.map, bumpMap: tx.bump, bumpScale: 0.008, shininess: 14, specular: 0x222222, vertexColors: true });
     MAT.userData.__hi373 = 1;
+    if (BAKE) BAKE.hold(MAT);
     return MAT;
   }
   /* ---------------- geometry bag (skinned) ---------------- */
@@ -1592,6 +1601,22 @@
     return { R: R, built: built };
   }
 
+  var _aw = null;
+  function waitAtlas(root, hint) {
+    if (_aw) { _aw.set(root, hint); return true; }
+    var q = new Map(); q.set(root, hint);
+    if (!BAKE.defer(function () {
+      _aw = null;
+      var L = Array.from(q.entries()), n = 0;
+      (function step() {
+        var t0 = performance.now();
+        while (n < L.length) { var r = L[n++]; if (r[0].parent) upgradeRoot(r[0], r[1]); if (performance.now() - t0 > 8) break; }
+        if (n < L.length) setTimeout(step, 16);
+      })();
+    })) return false;
+    _aw = q;
+    return true;
+  }
   function upgradeRoot(root, hint) {
     try {
       if (!root || !U.on) return false;
@@ -1602,6 +1627,7 @@
         if (prev.added.length && prev.added[0].parent) return false;
         removeRec(prev);
       }
+      if (BAKE && !TEX && !BAKE.ready()) { if (waitAtlas(root, hint)) return false; }
       var info = buildFor(kind, root);
       if (!info) return false;
       var mat = matFor();

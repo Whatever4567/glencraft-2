@@ -54,6 +54,10 @@
   function paint(n, fn) {
     var c = mkCanvas(n), ctx = c.getContext('2d');
     var img = ctx.createImageData(n, n), d = img.data;
+    if (LATE) { LATE.push({ c: c, ctx: ctx, img: img, fn: fn, n: n }); return c; }
+    var pre = PRE ? PRE.shift() : null;
+    if (pre && pre.length === d.length) { d.set(pre); ctx.putImageData(img, 0, 0); return c; }
+    PRE = null;
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
       var col = fn(x / n, y / n, x, y);
       var i = (y * n + x) * 4;
@@ -63,6 +67,7 @@
     return c;
   }
   function grey(c) {
+    if (LATE) { var lo = mkCanvas(c.width); LATEG.push([c, lo]); return lo; }
     // bump from luminance of an albedo canvas
     var n = c.width, src = c.getContext('2d').getImageData(0, 0, n, n).data;
     var o = mkCanvas(n), ctx = o.getContext('2d'), img = ctx.createImageData(n, n), d = img.data;
@@ -246,9 +251,60 @@
     return { map: texFrom(alb, true), bump: texFrom(grey(alb), false), emissive: texFrom(emi, true) };
   }
 
+  /* The atlas pixels are painted ahead of time off the main thread with these same painter
+     functions, so the first boss spawn does not freeze the game. Identical texels either way.
+     If a boss spawns before the worker is done, the textures exist straight away and are filled
+     in when the worker delivers; the shared materials stay hidden until then. */
+  var PRE = null, LATE = null, LATEG = [], BAKE = null;
+  try {
+    if (W.__glxAtlasBake) BAKE = W.__glxAtlasBake.create({
+      id: 'atlas271', count: 6, eager: true,
+      fns: [h2, vnoise, fbm, clamp, mix, yewTextures, runeField, skelTextures, charmTextures],
+      paint: function () { throw 'sync'; },
+      call: "var OUT = [];\nfunction mkCanvas(n){ return { n: n }; }\n" +
+        "function texFrom(c){ return c; }\nfunction grey(c){ return c; }\n" +
+        "function paint(n, fn){ var d = new Uint8ClampedArray(n * n * 4);\n" +
+        "for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { var col = fn(x / n, y / n, x, y); var i = (y * n + x) * 4;" +
+        "d[i] = clamp(col[0], 0, 255); d[i + 1] = clamp(col[1], 0, 255); d[i + 2] = clamp(col[2], 0, 255); d[i + 3] = 255; }\n" +
+        "OUT.push(d); return { n: n }; }\nyewTextures(); skelTextures(); charmTextures();\nreturn OUT;"
+    });
+  } catch (e) { BAKE = null; }
+  var pending271 = null;
+  function fill271(out) {
+    var L = pending271, G = LATEG; pending271 = null; LATEG = [];
+    for (var k = 0; k < L.length; k++) {
+      var o = L[k], d = o.img.data, n = o.n;
+      if (out && out[k] && out[k].length === d.length) d.set(out[k]);
+      else for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+        var col = o.fn(x / n, y / n, x, y);
+        var i = (y * n + x) * 4;
+        d[i] = clamp(col[0], 0, 255); d[i + 1] = clamp(col[1], 0, 255); d[i + 2] = clamp(col[2], 0, 255); d[i + 3] = 255;
+      }
+      o.ctx.putImageData(o.img, 0, 0);
+    }
+    for (var g = 0; g < G.length; g++) {
+      var c = G[g][0], nn = c.width, src = c.getContext('2d').getImageData(0, 0, nn, nn).data;
+      var ctx = G[g][1].getContext('2d'), img = ctx.createImageData(nn, nn), dd = img.data;
+      for (var q = 0; q < nn * nn; q++) {
+        var l = src[q * 4] * 0.3 + src[q * 4 + 1] * 0.59 + src[q * 4 + 2] * 0.11;
+        dd[q * 4] = dd[q * 4 + 1] = dd[q * 4 + 2] = l; dd[q * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    for (var key in TEX) { var t = TEX[key]; t.map.needsUpdate = true; t.bump.needsUpdate = true; t.emissive.needsUpdate = true; }
+  }
+
   function textures() {
     if (TEX) return TEX;
+    var pre = null;
+    if (BAKE) {
+      pre = BAKE.custom(fill271);
+      if (pre === undefined) LATE = [];
+      else if (pre && pre.length === 6) PRE = pre.slice();
+    }
     TEX = { yew: yewTextures(), skel: skelTextures(), charm: charmTextures() };
+    if (LATE) pending271 = LATE;
+    LATE = null; PRE = null;
     return TEX;
   }
 
@@ -264,7 +320,8 @@
       vertexColors: true
     };
     if (opts && opts.side) o.side = opts.side;
-    return new THREE.MeshPhongMaterial(o);
+    var m = new THREE.MeshPhongMaterial(o);
+    return BAKE && pending271 ? BAKE.hold(m) : m;
   }
 
   // region UV remap: geometry uv (0..1) -> atlas quadrant/rect
@@ -1013,7 +1070,7 @@
     upgradeEntity: upgradeEntity,
     restore: restore,
     stats: function () {
-      return { yew: STATS.yew, blackSkeleton: STATS.blackSkeleton, charm: STATS.charm, upgraded: STATS.upgraded, restored: STATS.restored, err: STATS.err || null };
+      return { yew: STATS.yew, blackSkeleton: STATS.blackSkeleton, charm: STATS.charm, upgraded: STATS.upgraded, restored: STATS.restored, bgTex: (W.__glxAtlasBake && W.__glxAtlasBake.jobs.atlas271 && W.__glxAtlasBake.jobs.atlas271.ok) || 0, err: STATS.err || null };
     },
     drawCalls: drawCalls
   };

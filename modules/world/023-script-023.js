@@ -1104,17 +1104,10 @@
 (function v1304() {
   const U = window.__v1304 = {err: null, merged: 0};
   const ERR = (w, e) => { if (!U.err) U.err = w + ' ' + String(e && e.stack || e).slice(0, 240); };
+  /* Only groups actually built by makeTorchModel are torches. A shape guess also matched the
+     camera (its first-person rig holds cylinders and a flame sprite) and baked that whole rig flat. */
   function looksTorch(g) {
-    if (!g || (g.userData && g.userData.merged1304)) return false;
-    let cyl = 0, mesh = 0, spr = 0;
-    g.traverse(o => {
-      if (o.isSprite) spr++;
-      else if (o.isMesh) {
-        mesh++;
-        if (o.geometry && o.geometry.type === 'CylinderGeometry') cyl++;
-      }
-    });
-    return mesh >= 7 && cyl >= 3 && spr >= 1;
+    return !!(g && g.isGroup && g.userData && g.userData.torchModel1304 && !g.userData.merged1304);
   }
   function mergeOne(g, world) {
     if (!g || (g.userData && g.userData.merged1304)) return false;
@@ -1131,12 +1124,24 @@
     if (ok) U.merged++;
     return ok;
   }
+  function torchIn(root, depth) {
+    if (!root || !root.isGroup) return null;
+    if (root.userData && root.userData.torchModel1304) return root;
+    if (depth <= 0) return null;
+    for (let i = 0; i < root.children.length; i++) { const f = torchIn(root.children[i], depth - 1); if (f) return f; }
+    return null;
+  }
   function pass() {
     try {
       if (typeof scene === 'undefined' || !scene) return;
       for (const c of scene.children) {
-        if (looksTorch(c)) mergeOne(c, true);
-        else if (c.children && c.children.length === 1 && looksTorch(c.children[0])) mergeOne(c.children[0], true);
+        /* placed torch: entity group > pivot > torch model; held item: item group > torch model */
+        if (!c.isGroup || c.children.length > 4) continue;
+        const t = torchIn(c, 2);
+        if (!t) continue;
+        if (looksTorch(t) && mergeOne(t, false)) {
+          c.userData.merged1304 = 1; c.userData.__dcK = 1; if (c.userData.__dcR == null) c.userData.__dcR = 72;
+        }
       }
     } catch (e) { ERR('pass', e); }
   }
@@ -1146,7 +1151,7 @@
       const mt = makeTorchModel;
       makeTorchModel = function () {
         const r = mt.apply(this, arguments);
-        try { if (r && r.g && !r.g.userData.merged1304) mergeOne(r.g, false); } catch (e) { ERR('mt', e); }
+        try { if (r && r.g) r.g.userData.torchModel1304 = 1; if (r && r.g && !r.g.userData.merged1304) mergeOne(r.g, false); } catch (e) { ERR('mt', e); }
         return r;
       };
     }

@@ -428,8 +428,10 @@
         var f = (function (prev) {
           var g = function (x, y, z) {
             var b = prev.apply(this, arguments);
-            if (!U.planned) return b;
-            try { if (!home()) return b; return overlay(Math.floor(x), Math.floor(y), Math.floor(z), b); } catch (er) { ERR('earth', er); return b; }
+            if (!U.planned || !COLS_N.size) return b;
+            var ex = Math.floor(x), ez = Math.floor(z);
+            if (ex < DMINX || ex > DMAXX || ez < DMINZ || ez > DMAXZ || !COLS_N.has(ckeyN(ex, ez))) return b;
+            try { if (!home()) return b; return overlay(ex, Math.floor(y), ez, b); } catch (er) { ERR('earth', er); return b; }
           };
           for (var k in prev) g[k] = prev[k];
           g.__fd370 = 1;

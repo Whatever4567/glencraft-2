@@ -872,6 +872,8 @@
   }
   on('glx:footstep', function (d) {
     U.events.footstep++;
+    // Animation cues are for the audio pack; existing survival footsteps already play on contact.
+    if (d && (d.source === 'player' || d.source === 'zombie' || d.source === 'dog')) return;
     d = d || {};
     playFootstep(d.surface != null ? d.surface : (d.blockId != null ? d.blockId : null), { sprint: !!d.sprint, speed: typeof d.speed === 'number' ? d.speed : undefined });
   });

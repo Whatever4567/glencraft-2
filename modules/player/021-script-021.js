@@ -26970,7 +26970,8 @@ window.__v126x = window.__v126x || { err: null, ctx: '', track: null, gap: 0, mo
              build (a draw still runs every 100 ms, and every frame once the ring is built so the 2 warm frames count) */
           if (cu) {
             const LF = WIN.__loadFull, now = performance.now();
-            if (!(LF && LF.need && LF.got >= LF.need) && now - (U._cvT || 0) < 100) return;
+            if (LF && LF.farWhy === 'page' && document.readyState === 'loading' && now - (U._cvT || 0) < 1000) return;
+            if ((!(LF && LF.need && LF.got >= LF.need) || (LF.farWhy && LF.farBusy)) && now - (U._cvT || 0) < 100) return;
             U._cvT = now;
           }
         } catch (_) {}

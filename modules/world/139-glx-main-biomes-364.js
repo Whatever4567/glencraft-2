@@ -19,22 +19,38 @@
    Generation-time math only, zero per-frame loops. Off-switch: ?noMainBiomes364=1 or window.__noMainBiomes364 = 1. */
 (function glxMainBiomes364v2(WIN) {
   'use strict';
-  const _qsOff364 = /[?&]noMainBiomes364=1\b/.test(location.search || ''); const OFF = () => !!(WIN.__noMainBiomes364 || _qsOff364);
+  const _qsOff364 = /[?&]noMainBiomes364=1\b/.test(location.search || ''); 
+  /* mirrored off-switch: reading an unset property off window on every block read was costly */
+  let _offRaw = WIN.__noMainBiomes364, _offOn = !!_offRaw, _offMirror = false;
+  try {
+    Object.defineProperty(WIN, '__noMainBiomes364', { configurable: true, enumerable: false, get() { return _offRaw; }, set(v) { _offRaw = v; _offOn = !!v; } });
+    _offMirror = true;
+  } catch (_) {}
+  const OFF = _offMirror ? () => _offOn || _qsOff364 : () => !!(WIN.__noMainBiomes364 || _qsOff364);
   const U = WIN.__mainBiomes364 = { v: 2, on: 0, off: 0, err: null, hooked: 0, genCalls: 0, genChanged: 0, storedChanged: 0, storedCols: 0, restored: 0, trees: 0, cliff: 0, region: '', counts: {} };
   const ERR = (w, e) => { if (!U.err) U.err = w + ': ' + String((e && e.message) || e).slice(0, 220); };
   if (OFF()) { U.off = 1; return; }
   U.on = 1;
 
   const hs = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7 + 41.9) * 43758.5453; return s - Math.floor(s); };
+  const vcI = new Float64Array(16384).fill(NaN), vcJ = new Float64Array(16384), vcV = new Float64Array(16384 * 4);
   const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b);
-    return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - w) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * w; };
+    const s = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) & 16383, o = s << 2;
+    if (vcI[s] !== i || vcJ[s] !== j) { vcI[s] = i; vcJ[s] = j; vcV[o] = lh(i, j); vcV[o + 1] = lh(i + 1, j); vcV[o + 2] = lh(i, j + 1); vcV[o + 3] = lh(i + 1, j + 1); }
+    return (vcV[o] * (1 - u) + vcV[o + 1] * u) * (1 - w) + (vcV[o + 2] * (1 - u) + vcV[o + 3] * u) * w; };
+  const lhI = new Float64Array(32768).fill(NaN), lhJ = new Float64Array(32768), lhV = new Float64Array(32768);
+  function lh(i, j) {
+    const s = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) & 32767;
+    if (lhI[s] === i && lhJ[s] === j) return lhV[s];
+    const v = hs(i, j); lhI[s] = i; lhJ[s] = j; lhV[s] = v; return v;
+  }
   const fbm = (x, z) => vn(x, z) * 0.55 + vn(x * 2.1 + 5.2, z * 2.1 - 3.1) * 0.3 + vn(x * 4.3 - 7.7, z * 4.3 + 1.9) * 0.15;
   const cl = (v, a, b) => v < a ? a : v > b ? b : v;
   const ss = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); };
 
-  const inHome = () => { try { return !OFF() && !(typeof DIM !== 'undefined' && DIM && DIM.cur) && typeof W === 'number' && W >= 600 && typeof started !== 'undefined' && started; } catch (_) { return false; } };
+  const inHome = () => !OFF() && !(DIM && DIM.cur) && W >= 600 && started;
   const inSq = (x, z) => x >= 0 && x < W && z >= 0 && z < D;
-  const disc = () => WIN.__discMap364 && typeof __discMap364.sample === 'function' && __discMap364.on !== 0 ? __discMap364 : null;
+  const disc = () => { const d = WIN.__discMap364; return d && typeof d.sample === 'function' && d.on !== 0 ? d : null; };
 
   /* ---------- block ids (existing blocks only) ---------- */
   let ID = null;
@@ -63,22 +79,32 @@
     GROUND = new Set([I.GRASS, I.DIRT, I.STONE, I.HEATHER, I.SAND, I.PEAT, I.MUD, I.COBBLE, I.PODZOL, I.MOSS, I.MOSSBLK, I.GRAVEL, I.SLATE, I.SNOW, I.SNOWBLOCK, I.SANDSTONE, I.WSTONE, I.DEEPSLATE, I.GRANITE, I.ANDESITE]);
     BUILT = new Set([I.PLANKS, 13, 14, 19, 28, 29, 63, 64, 65, 66, 67]);
   }
-  const isLog = b => { sets(); return LOGS.has(b) || (typeof LOGGY !== 'undefined' && !!LOGGY[b]); };
-  const isLeaf = b => { sets(); return LEAVS.has(b) || (typeof LEAFY !== 'undefined' && !!LEAFY[b]); };
-  const isPlant = b => { sets(); return PLANTS.has(b) || (typeof PLANT !== 'undefined' && PLANT[b] === 1 && b !== 178); };
-  const isGround = b => { sets(); return GROUND.has(b); };
+  const clsLUT = new Uint8Array(1024);
+  sets();
+  for (const v of LOGS) if (v >= 0 && v < 1024) clsLUT[v] |= 1;
+  for (const v of LEAVS) if (v >= 0 && v < 1024) clsLUT[v] |= 2;
+  for (const v of PLANTS) if (v >= 0 && v < 1024) clsLUT[v] |= 4;
+  for (const v of GROUND) if (v >= 0 && v < 1024) clsLUT[v] |= 8;
+  const lutOK = b => (b & 1023) === b;
+  const isLog = b => lutOK(b) ? ((clsLUT[b] & 1) !== 0 || !!LOGGY[b]) : (LOGS.has(b) || !!LOGGY[b]);
+  const isLeaf = b => lutOK(b) ? ((clsLUT[b] & 2) !== 0 || !!LEAFY[b]) : (LEAVS.has(b) || !!LEAFY[b]);
+  const isPlant = b => lutOK(b) ? ((clsLUT[b] & 4) !== 0 || (PLANT[b] === 1 && b !== 178)) : (PLANTS.has(b) || (PLANT[b] === 1 && b !== 178));
+  const isGround = b => lutOK(b) ? (clsLUT[b] & 8) !== 0 : GROUND.has(b);
 
   /* ---------- regions on the disc (local coords: lx east, lz south, disc units) ---------- */
   const SPOTS = [
     ['scots_pine', 10, -700], ['birch_woods', 20, -380], ['heather_moor', 30, -80], ['oak_woods', 200, 180],
     ['alder_fens', 430, 340], ['snowdonia', -250, 400], ['yew_woods', 50, 700], ['hawthorn_scrub', -340, 800]
   ];
+  let _lcC = null, _lcW = -1, _lcD = -1, _lcDm = null;
   function localOf(x, z) {
     const dm = disc(); if (!dm || !dm.center) return null;
-    const c = dm.center(), s = W / 864;
+    if (_lcDm !== dm || _lcW !== W || _lcD !== D) { _lcC = dm.center(); _lcDm = dm; _lcW = W; _lcD = D; }
+    const c = _lcC, s = W / 864;
     return [(x - c[0]) / s, (z - c[1]) / s];
   }
   // returns {reg, w: {region: weight}} with feathered, domain-warped borders
+  const _ds = new Float64Array(SPOTS.length);
   function regionMix(x, z, sm) {
     const L = localOf(x, z); if (!L) return null;
     const lx = L[0], lz = L[1];
@@ -92,9 +118,8 @@
       const a = ss((wz + 70) / 70 + 0.5), b = ss((wz - 150) / 70 + 0.5);   // juniper north, emerald middle, killarney south
       w.juniper_moor = 1 - a; w.emerald_glens = a * (1 - b); w.killarney_woods = b;
     } else {
-      let sum = 0; const ds = [];
-      for (let i = 0; i < SPOTS.length; i++) { const d = Math.hypot(wx - SPOTS[i][1], wz - SPOTS[i][2]); ds.push(d); }
-      const dmin = Math.min.apply(null, ds);
+      let sum = 0, dmin = Infinity; const ds = _ds;
+      for (let i = 0; i < SPOTS.length; i++) { const d = Math.hypot(wx - SPOTS[i][1], wz - SPOTS[i][2]); ds[i] = d; dmin = Math.min(dmin, d); }
       for (let i = 0; i < SPOTS.length; i++) { const v = Math.exp(-(ds[i] - dmin) / 34); w[SPOTS[i][0]] = v; sum += v; }
       for (const k in w) w[k] /= sum;
       // far north Highlands: alpine snow zone feathered in
@@ -107,9 +132,10 @@
   }
 
   /* ---------- castles / built things stay untouched ---------- */
+  const NONE = [];
   function nearCastle(x, z) {
-    try { const cs = (typeof g9castles !== 'undefined' && g9castles) || []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (c && Math.hypot(x - c[1], z - c[2]) < 60) return true; } } catch (_) {}
-    try { const bc = WIN.__gb6 && __gb6.blackC && __gb6.blackC(); if (bc && Math.hypot(x - bc[1], z - bc[2]) < 60) return true; } catch (_) {}
+    try { const cs = (typeof g9castles !== 'undefined' && g9castles) || NONE; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (c) { const dx = x - c[1], dz = z - c[2]; if (dx * dx + dz * dz < 3600.01 && Math.hypot(dx, dz) < 60) return true; } } } catch (_) {}
+    try { const g6 = WIN.__gb6; const bc = g6 && g6.blackC && g6.blackC(); if (bc) { const dx = x - bc[1], dz = z - bc[2]; if (dx * dx + dz * dz < 3600.01 && Math.hypot(dx, dz) < 60) return true; } } catch (_) {}
     return false;
   }
 
@@ -130,6 +156,12 @@
     for (const k in w) { if (w[k] <= 0.001) continue; acc += w[k]; last = table[k] !== undefined ? table[k] : last; if (r < acc) return table[k] !== undefined ? table[k] : null; }
     return last;
   }
+  /* pickW with an identity table (region -> region) */
+  function pickR(w, r) {
+    let acc = 0, last = null;
+    for (const k in w) { if (w[k] <= 0.001) continue; acc += w[k]; last = k; if (r < acc) return k; }
+    return last;
+  }
 
   /* ---------- trees ---------- */
   const TREE = {
@@ -146,7 +178,10 @@
     emerald_glens:  { dens: 0.34, cell: 6, kinds: [['oak', 0.6], ['birch', 0.82], ['alder', 1]], h: [6, 8], shape: 'round' },
     killarney_woods:{ dens: 0.66, cell: 5, kinds: [['oak', 0.45], ['yew', 0.75], ['alder', 0.9], ['birch', 1]], h: [7, 10], shape: 'round' }
   };
-  function woodIds(kind) {
+  const TREE_ID = Object.fromEntries(Object.keys(TREE).map(k => [k, k]));
+  const WOOD = new Map();
+  function woodIds(kind) { let w = WOOD.get(kind); if (w === undefined) { w = woodIds0(kind); WOOD.set(kind, w); } return w; }
+  function woodIds0(kind) {
     const I = ids();
     switch (kind) {
       case 'oak': return [I.LOG, I.LEAVES];
@@ -171,7 +206,12 @@
     treeCache.set(key, t); if (treeCache.size > 60000) treeCache.clear();
     return t;
   }
+  /* upper bound on tree density for each grid size: treeCalc scales P0.dens by at most 1.45 */
+  const DMAX = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (const k in TREE) { const P0 = TREE[k]; DMAX[P0.cell] = Math.max(DMAX[P0.cell], P0.dens * 1.45 + 1e-9); }
   function treeCalc(cx, cz, cell) {
+    const dh = hs(cx * 9.7 + 4.4, cz * 6.1 - 3.3);
+    if (dh > DMAX[cell]) return null;
     const tx = cx * cell + 1 + Math.floor(hs(cx * 1.7 + cell, cz * 2.3 - cell) * (cell - 2));
     const tz = cz * cell + 1 + Math.floor(hs(cx * 2.9 - cell, cz * 1.3 + cell) * (cell - 2));
     const dm = disc(); if (!dm) return null;
@@ -179,19 +219,17 @@
     if (!sm || sm.void || !sm.land || sm.h < 2.3 || sm.path || sm.river) return null;
     if (sm.top === T.SAND || sm.top === T.WATER || sm.top === (T.GRAVEL || -1) && sm.path) return null;
     const mix = regionMix(tx, tz, sm); if (!mix) return null;
-    const r = hs(cx * 3.1 + 0.37, cz * 7.7 - 0.91);
-    const reg = pickW(mix.w, Object.fromEntries(Object.keys(TREE).map(k => [k, k])), r * 0 + hs(cx * 5.3 + 1.1, cz * 4.1 + 2.2)) || mix.reg;
+    const reg = pickW(mix.w, TREE_ID, hs(cx * 5.3 + 1.1, cz * 4.1 + 2.2)) || mix.reg;
     const P0 = TREE[reg]; if (!P0) return null;
     if (P0.cell !== cell) return null;
     // woodland clumps and natural clearings
     const clump = fbm(tx / 34 + 3.3, tz / 34 - 7.1);
     let dens = P0.dens * (0.55 + 0.9 * ss((clump - 0.3) / 0.4));
-    const clearing = fbm(tx / 21 - 8.8, tz / 21 + 2.6);
-    if (reg === 'oak_woods' || reg === 'birch_woods' || reg === 'emerald_glens' || reg === 'yew_woods') { if (clearing > 0.7) dens *= 0.12; }
+    if (reg === 'oak_woods' || reg === 'birch_woods' || reg === 'emerald_glens' || reg === 'yew_woods') { const clearing = fbm(tx / 21 - 8.8, tz / 21 + 2.6); if (clearing > 0.7) dens *= 0.12; }
     if (reg === 'alpine') { const h = sm.h; dens *= 1 - ss((h - 22) / 10); }
     if (reg === 'snowdonia') dens *= 1 - ss((sm.h - 20) / 8);
     if (reg === 'scots_pine') dens *= 1 - ss((sm.h - 24) / 8) * 0.8;
-    if (hs(cx * 9.7 + 4.4, cz * 6.1 - 3.3) > dens) return null;
+    if (dh > dens) return null;
     // keep spawn clearing and village lanes open
     if (Math.hypot(mix.lx - 200, mix.lz - 180) < 26) return null;
     if (reg === 'yew_woods' && Math.hypot(mix.lx - 50, mix.lz - 700) < 14) return null;
@@ -238,11 +276,11 @@
   function treeShape(t, x, y, z) {
     const dx = x - t.tx, dz = z - t.tz, dy = y - t.top;
     if (dy < 1 || dy > t.th + 2) return 0;
-    const ax = Math.abs(dx), az = Math.abs(dz), md = Math.max(ax, az), man = ax + az;
-    const [log, leaf] = woodIds(t.kind);
+    const ax = Math.abs(dx), az = Math.abs(dz), md = ax > az ? ax : az, man = ax + az;
+    if (md > 3) return 0;
+    const wd = t.wd || (t.wd = woodIds(t.kind)), log = wd[0], leaf = wd[1];
     if (dx === 0 && dz === 0 && dy <= t.th) return log;
     const th = t.th;
-    const hsh = hs(x * 1.9 + dy * 0.7, z * 2.7 - dy * 0.3);
     if (t.shape === 'pine') {
       if (dy < Math.max(3, Math.floor(th * 0.28))) {
         if (dy >= 3 && md === 1 && man === 1 && hs(t.tx + dy * 3.1, t.tz - dy) < 0.3) return leaf;
@@ -254,7 +292,7 @@
       if (k >= 5) rad = (k % 2 === 0) ? 3 : 2;
       if (md > rad) return 0;
       if (rad === 3 && man > 4) return 0;
-      if (rad === 3 && md === 3 && hsh < 0.25) return 0;
+      if (rad === 3 && md === 3 && hs(x * 1.9 + dy * 0.7, z * 2.7 - dy * 0.3) < 0.25) return 0;
       return leaf;
     }
     if (t.kind === 'dead') {
@@ -271,7 +309,7 @@
       let rad = 2;
       if (dy === th - 5) rad = 1;
       if (md > rad) return 0;
-      if (md === 2 && ax === 2 && az === 2 && hsh < 0.4) return 0;
+      if (md === 2 && ax === 2 && az === 2 && hs(x * 1.9 + dy * 0.7, z * 2.7 - dy * 0.3) < 0.4) return 0;
       return leaf;
     }
     if (t.shape === 'scrub') {
@@ -280,8 +318,8 @@
       let rad = dy >= th + 1 ? 1 : 2;
       if (dy === 2) rad = 1;
       if (md > rad) return 0;
-      if (rad === 2 && ax === 2 && az === 2 && hsh < 0.45) return 0;
-      if (hsh < 0.08) return 0;
+      if (rad === 2 && ax === 2 && az === 2 && hs(x * 1.9 + dy * 0.7, z * 2.7 - dy * 0.3) < 0.45) return 0;
+      if (hs(x * 1.9 + dy * 0.7, z * 2.7 - dy * 0.3) < 0.08) return 0;
       return leaf;
     }
     const bottom = t.shape === 'yew' ? 3 : Math.max(3, th - 4);
@@ -293,7 +331,7 @@
     if (dy >= th) rad = 2;
     if (md > rad) return 0;
     if (rad === 3 && man > 4) return 0;
-    if (rad === 3 && md === 3 && hsh < 0.2) return 0;
+    if (rad === 3 && md === 3 && hs(x * 1.9 + dy * 0.7, z * 2.7 - dy * 0.3) < 0.2) return 0;
     return leaf;
   }
 
@@ -303,6 +341,90 @@
     const dm = disc();
     return dm && dm.blockAt ? dm.blockAt(x, y, z) : 0;
   }
+  /* ---- Biome column cache ----
+     look() is called for every voxel of the streamed land (getB and the mesh generator).
+     Its column-wide parts (sample, region pick, neighbour heights, reachable tree candidates,
+     neighbouring trunks) are computed once per 16x16 tile and reused. Anything that reads the
+     live stored square is never cached. Dropped with the disc generator's cache and on world change. */
+  const bTiles = new Map();
+  let bLast = null, bDm = null, bGen = -1, bWorld = null, bW = -1, bD = -1, bH = -1, bS = -1;
+  function bSync(dm) {
+    const gen = dm.cacheGen ? dm.cacheGen() : 0;
+    if (dm !== bDm || gen !== bGen || world !== bWorld || W !== bW || D !== bD || H !== bH || SEA !== bS) {
+      bDm = dm; bGen = gen; bWorld = world; bW = W; bD = D; bH = H; bS = SEA;
+      bTiles.clear(); bLast = null;
+      topCache.clear(); treeCache.clear(); crownCache.clear();
+    }
+  }
+  function bTile(x, z) {
+    const tx = x >> 4, tz = z >> 4;
+    let t = bLast;
+    if (t !== null && t.tx === tx && t.tz === tz) return t;
+    const k = (tx + 32768) * 65536 + (tz + 32768);
+    t = bTiles.get(k);
+    if (t === undefined) {
+      if (bTiles.size >= 300) { let n = 60; const it = bTiles.keys(); while (n-- > 0) bTiles.delete(it.next().value); }
+      t = { tx, tz, c: new Array(256).fill(null) };
+      bTiles.set(k, t);
+    }
+    bLast = t;
+    return t;
+  }
+  function colOf(dm, x, z) {
+    const t = bTile(x, z), i = ((x & 15) << 4) | (z & 15);
+    let c = t.c[i];
+    if (c !== null) return c;
+    const sm = dm.sample(x, z);
+    const valley = !!(dm.valleyHas377 && dm.valleyHas377(x, z));
+    c = {
+      x, z, sm, valley,
+      top: (!sm || sm.void) ? -9999 : Math.round(SEA + sm.h),
+      base: null,     // generated voxels top+1 .. top+18
+      logs: -1,       // bit k set when baseAt(x, top+1+k, z) is a log
+      det: null,      // look() details
+      trees: null, ty0: 0, ty1: 0,    // added-tree candidates reaching this column
+      trunks: null,   // neighbouring columns holding logs, in crownCalc order
+      air: null,      // cached air results for top+2 .. top+17
+      memo: null,     // per-voxel result memo (top-14 .. top+17): input in low bits, output in high bits
+      mn: 0,
+      idle: valley || !sm || !!sm.void || !sm.land || sm.h < 1.2 || !!sm.path
+    };
+    t.c[i] = c;
+    return c;
+  }
+  function colLogs(dm, c) {
+    if (c.logs >= 0) return c.logs;
+    if (dm.airKind) {
+      const ak = dm.airKind(c.x, c.z, c.top);
+      if ((ak === 1 || (ak === 2 && !isLog(dm.airLeaf(c.x, c.z, c.top)))) && !isLog(0)) {
+        if (isLog(dm.blockAt(c.x, c.top + 1, c.z))) return (c.logs = 1);
+        return (c.logs = 0);
+      }
+    }
+    colFill(dm, c);
+    return c.logs;
+  }
+  function colFill(dm, c) {
+    const arr = new Int32Array(18);
+    let m = 0;
+    for (let k = 0; k < 18; k++) {
+      const v = dm.blockAt ? dm.blockAt(c.x, c.top + 1 + k, c.z) : 0;
+      arr[k] = v;
+      if (isLog(v)) m |= 1 << k;
+    }
+    c.base = arr; c.logs = m;
+    return m;
+  }
+  function colBase(dm, x, y, z) {
+    const c = colOf(dm, x, z);
+    const k = y - c.top - 1;
+    if (k >= 0 && k < 18 && c.base !== null) return c.base[k];
+    return dm.blockAt ? dm.blockAt(x, y, z) : 0;
+  }
+  function colAirTile(c) {   /* the whole crown neighbourhood is generated land */
+    const x = c.x, z = c.z;
+    return x + 4 < 0 || x - 4 >= W || z + 4 < 0 || z - 4 >= D;
+  }
   const crownCache = new Map();
   function crownAt(x, y, z, reg) {
     const key = ((x + 4096) * 8192 + (z + 4096)) * 256 + y;
@@ -310,6 +432,77 @@
     v = crownCalc(x, y, z, reg);
     crownCache.set(key, v); if (crownCache.size > 80000) crownCache.clear();
     return v;
+  }
+  const CNEI = [];
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+    if (!dx && !dz) continue;
+    const md = Math.max(Math.abs(dx), Math.abs(dz)), man = Math.abs(dx) + Math.abs(dz);
+    if (md === 3 && man > 4) continue;
+    CNEI.push([dx, dz, md, man]);
+  }
+  function crownFast(dm, c, x, y, z, reg) {
+    const myTop = c.top;
+    if (y <= myTop + 1 || y > myTop + 18) return 0;
+    let L = c.trunks;
+    if (L === null) {
+      L = NONE;
+      for (let i = 0; i < CNEI.length; i++) {
+        const q = CNEI[i];
+        const n = colOf(dm, x + q[0], z + q[1]);
+        const m = n.logs >= 0 ? n.logs : colLogs(dm, n);
+        if (m & ~3) {   // a trunk top must sit at least 3 above the ground
+          if (L === NONE) L = [];
+          let lo = 0; while (!(m & (1 << lo))) lo++;
+          const hi = 31 - Math.clz32(m);
+          L.push({ n, m, md: q[2], man: q[3], y0: n.top + 1 + lo - 4, y1: n.top + 1 + hi + 3 });
+        }
+      }
+      c.trunks = L;
+    }
+    for (let li = 0; li < L.length; li++) {
+      const e = L[li];
+      if (y < e.y0 || y > e.y1) continue;
+      const gtop = e.n.top;
+      if (y <= gtop || y > gtop + 16) continue;
+      const yLo = Math.max(gtop + 1, y - 3), yHi = Math.min(gtop + 16, y + 4);
+      const lo = yLo - gtop - 1, hi = yHi - gtop - 1;
+      if (!(e.m & (((1 << (hi + 1)) - 1) & ~((1 << lo) - 1)))) continue;
+      const tHi = Math.min(gtop + 18, y + 8), tLo = Math.max(gtop + 1, y - 6);
+      const tm = e.m & (((1 << (tHi - gtop)) - 1) & ~((1 << (tLo - gtop - 1)) - 1));
+      if (!tm) continue;
+      const tt = gtop + 1 + (31 - Math.clz32(tm));
+      const hgt = tt - gtop;
+      if (hgt < 3) continue;
+      const below = tt - y, md = e.md, man = e.man, tx = e.n.x, tz = e.n.z;
+      const pine = reg === 'scots_pine' || reg === 'alpine' || reg === 'snowdonia';
+      /* shape test first; it does not depend on the leaf id */
+      if (pine) {
+        if (below < -1 || below > Math.max(4, hgt - 3)) continue;
+        const k = below + 1;
+        let rad = k <= 1 ? 1 : 2;
+        if (k >= 5) rad = k % 2 === 0 ? 3 : 2;
+        if (md > rad) continue;
+        if (rad === 3 && man > 4) continue;
+      } else {
+        if (below < -1 || below > 4) continue;
+        let rad = below >= 3 ? 2 : 3;
+        if (below === -1) rad = 1;
+        if (below <= 0) rad = 2;
+        if (md > rad) continue;
+        if (rad === 3 && man > 4) continue;
+        if (md >= 2 && hs(x * 1.7 + y, z * 2.3 - y) < 0.1) continue;
+      }
+      let leaf = 0, q;
+      q = colBase(dm, tx + 1, tt, tz);
+      if (isLeaf(q)) leaf = q;
+      else if (isLeaf(q = colBase(dm, tx - 1, tt, tz))) leaf = q;
+      else if (isLeaf(q = colBase(dm, tx, tt, tz + 1))) leaf = q;
+      else if (isLeaf(q = colBase(dm, tx, tt, tz - 1))) leaf = q;
+      if (!leaf) { const k = woodFor(reg, tx, tz, 0); leaf = k ? woodIds(k)[1] : 0; }
+      if (!leaf) continue;
+      return leaf;
+    }
+    return 0;
   }
   function crownCalc(x, y, z, reg) {
     const myTop = topOf(x, z);
@@ -483,25 +676,122 @@
 
   /* ---------- the look of one generated block ---------- */
   let TOPOVR = null;
+  /* Near-castle test using the live castle list; per column it is reused only while every castle
+     is exactly where it was when it was last tested. */
+  let casSig = 1;
+  const casPrev = [];
+  function castleNear(c, DT) {
+    let cs = NONE, bc = null;
+    cs = (typeof g9castles !== 'undefined' && g9castles) || NONE;
+    try { const g6 = WIN.__gb6; if (g6 && g6.blackC) bc = g6.blackC(); } catch (_) {}
+    let j = 0, ch = false;
+    for (let i = 0; i < cs.length; i++) {
+      const q = cs[i]; if (!q) continue;
+      if (casPrev[j] !== q[1] || casPrev[j + 1] !== q[2]) { casPrev[j] = q[1]; casPrev[j + 1] = q[2]; ch = true; }
+      j += 2;
+    }
+    const bx = bc ? bc[1] : -1e300, bz = bc ? bc[2] : -1e300;
+    if (casPrev[j] !== bx || casPrev[j + 1] !== bz) { casPrev[j] = bx; casPrev[j + 1] = bz; ch = true; }
+    j += 2;
+    if (casPrev.length !== j) { casPrev.length = j; ch = true; }
+    if (ch) casSig++;
+    if (DT.cs !== casSig) {
+      DT.cs = casSig; DT.cas = false;
+      for (let i = 0; i < j; i += 2) {
+        const dx = c.x - casPrev[i], dz = c.z - casPrev[i + 1];
+        if (dx * dx + dz * dz < 3600.01 && Math.hypot(dx, dz) < 60) { DT.cas = true; break; }
+      }
+    }
+    return DT.cas;
+  }
+  function colDet(dm, c) {
+    const x = c.x, z = c.z;
+    const mix = regionMix(x, z, c.sm);
+    if (!mix) return (c.det = false);
+    const tN = colOf(dm, x + 1, z).top, tS = colOf(dm, x - 1, z).top, tE = colOf(dm, x, z + 1).top, tW = colOf(dm, x, z - 1).top;
+    const reg = pickR(mix.w, fbm(x / 6.5 + 11.3, z / 6.5 - 5.9)) || mix.reg;
+    return (c.det = { low: Math.min(tN, tS, tE, tW), reg, near: c.sm.h <= 3.2 ? 1 : 0, gen: colAirTile(c), cs: -1, cas: false, wk: 0, wd: null });
+  }
+  /* added-tree candidates that can touch this column, in addedTree's visiting order */
+  function colTrees(c) {
+    if (c.trees !== null) return c.trees;
+    const x = c.x, z = c.z, L = [];
+    for (let ci = 0; ci < 3; ci++) {
+      const cell = 5 + ci, gx = Math.floor(x / cell), gz = Math.floor(z / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const t = treeAt(gx + dx, gz + dz, cell); if (!t) continue;
+        if (Math.abs(x - t.tx) > 3 || Math.abs(z - t.tz) > 3) continue;
+        L.push(t);
+      }
+    }
+    let y0 = 1e9, y1 = -1e9;
+    for (const t of L) { if (t.top + 1 < y0) y0 = t.top + 1; if (t.top + t.th + 2 > y1) y1 = t.top + t.th + 2; }
+    c.ty0 = y0; c.ty1 = y1;
+    return (c.trees = L.length ? L : NONE);
+  }
+  function colTree(c, x, y, z) {
+    const L = c.trees !== null ? c.trees : colTrees(c);
+    if (!L.length || y < c.ty0 || y > c.ty1) return 0;
+    let leafHit = 0;
+    for (let i = 0; i < L.length; i++) {
+      const v = treeShape(L[i], x, y, z); if (!v) continue;
+      if (isLog(v)) return v;
+      leafHit = v;
+    }
+    return leafHit;
+  }
+  let _lkC = null;
   function look(b, x, y, z) {
-    const dm = disc(); if (!dm) return b;
-    if (dm.valleyHas377 && dm.valleyHas377(x, z)) return b;
-    const sm = dm.sample(x, z);
+    const dm = WIN.__discMap364;
+    if (!dm || dm.on === 0 || (dm !== bDm && typeof dm.sample !== 'function')) return b;
+    let C = _lkC;
+    if (C !== null && C.x === x && C.z === z && dm === bDm && world === bWorld && W === bW && D === bD && H === bH && SEA === bS && (!dm.cacheGen || dm.cacheGen() === bGen)) {
+      if (C.idle && TOPOVR === null) return b;
+      if (TOPOVR === null && (y < C.top - 14 || y > C.top + 17)) return b;
+    } else {
+    bSync(dm);
+    C = _lkC = colOf(dm, x, z);
+    }
+    return lookC(dm, C, b, x, y, z);
+  }
+  function lookC(dm, C, b, x, y, z) {
+    const sm = C.sm;
+    if (C.valley) return b;
     if (!sm || sm.void) return b;
     if (TOPOVR === null && (!sm.land || sm.h < 1.2)) return b;
     if (TOPOVR !== null && sm.region === 'ocean') return b;
-    const top = TOPOVR !== null ? TOPOVR : Math.round(SEA + sm.h);
+    const top = TOPOVR !== null ? TOPOVR : C.top;
     if (y < top - 14 || y > top + 17) return b;
     if (sm.path) return b;
-    const mix = regionMix(x, z, sm); if (!mix) return b;
-    if (nearCastle(x, z)) return b;
+    const DT = C.det !== null ? C.det : colDet(dm, C); if (!DT) return b;
+    if (y < top - 1 && y <= DT.low && b !== ID.SANDSTONE) return b;
+    if (castleNear(C, DT)) return b;
+    /* Column scans read the same voxels again and again; on generated land the answer is fixed for a given input. */
+    if (DT.gen && TOPOVR === null && (b & 0x3fff) === b) {
+      const mi = y - top + 14;
+      let Mm = C.memo;
+      if (Mm !== null) {
+        const e = Mm[mi];
+        if (e !== 0 && (e & 0xffff) === b) {
+          const o = (e >>> 16) - 1;
+          U.genCalls++;
+          if (o !== b) { U.genChanged++; U.counts[DT.reg] = (U.counts[DT.reg] || 0) + 1; }
+          return o;
+        }
+      } else if (++C.mn > 1) { Mm = C.memo = new Int32Array(32); }
+      const nb = lookV(dm, C, DT, b, x, y, z, top);
+      if (Mm !== null && (nb & 0x3fff) === nb) Mm[mi] = b | ((nb + 1) << 16);
+      return nb;
+    }
+    return lookV(dm, C, DT, b, x, y, z, top);
+  }
+  function lookV(dm, C, DT, b, x, y, z, top) {
+    const sm = C.sm;
     const I = ids();
-    const tN = topOf(x + 1, z), tS = topOf(x - 1, z), tE = topOf(x, z + 1), tW = topOf(x, z - 1);
-    const low = Math.min(tN, tS, tE, tW), highN = Math.max(tN, tS, tE, tW);
+    const low = DT.low;
     const slope = top - low;
-    const near = sm.h <= 3.2 ? 1 : 0;
-    const rr = hs(x * 0.913 + 2.2, z * 0.577 - 1.1);
-    const reg = pickW(mix.w, Object.fromEntries(Object.keys(mix.w).map(k => [k, k])), fbm(x / 6.5 + 11.3, z / 6.5 - 5.9)) || mix.reg;
+    const near = DT.near;
+    const reg = DT.reg;
     U.genCalls++;
     let nb = b;
 
@@ -526,9 +816,10 @@
     } else {
       // above ground
       if (isLog(b) || isLeaf(b)) {
-        const kind = woodFor(reg, x, z, near);
+        let kind = DT.wk;
+        if (kind === 0) kind = DT.wk = woodFor(reg, x, z, near);
         if (kind) {
-          const [lg, lf] = woodIds(kind);
+          const wd = DT.wd || (DT.wd = woodIds(kind)), lg = wd[0], lf = wd[1];
           if (isLog(b)) nb = lg;
           else if (kind === 'dead') nb = hs(x * 2.3 + y, z * 1.7 - y) < 0.35 ? I.BLACKTHORNLEAVES : 0;
           else nb = lf || b;
@@ -537,7 +828,7 @@
         const dy = y - top;
         if (dy === 1) {
           // don't plant where a trunk stands
-          const t = addedTree(x, y, z);
+          const t = colTree(C, x, y, z);
           if (t && isLog(t)) nb = t;
           else {
             const p = plantFor(reg, x, z, near, isPlant(b) ? b : 0);
@@ -545,7 +836,14 @@
             if (t && isLog(t)) nb = t;
           }
         } else {
-          if (b === 0) nb = addedTree(x, y, z) || crownAt(x, y, z, reg) || 0;
+          if (b === 0) {
+            if (DT.gen && TOPOVR === null) {
+              let A = C.air;
+              if (A === null) A = C.air = new Int32Array(18).fill(-1);
+              nb = A[dy];
+              if (nb < 0) nb = A[dy] = colTree(C, x, y, z) || crownFast(dm, C, x, y, z, reg) || 0;
+            } else nb = colTree(C, x, y, z) || crownAt(x, y, z, reg) || 0;
+          }
         }
       }
     }
@@ -582,6 +880,9 @@
     const g = function (x, y, z) {
       const b = g0.call(this, x, y, z);
       if (x >= 0 && x < W && z >= 0 && z < D) return b;
+      if ((x | 0) === x && (y | 0) === y && (z | 0) === z && started) {
+        try { return inHome() ? look(b, x, y, z) : b; } catch (er) { ERR('getb', er); return b; }
+      }
       try {
         if (!inHome()) return b;
         const xi = Math.floor(x), zi = Math.floor(z);

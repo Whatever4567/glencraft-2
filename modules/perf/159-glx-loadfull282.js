@@ -107,6 +107,113 @@
     U.sw = 'ok';
     return true;
   }
+  /* Off-grid disc spawn: run the heavy one-time world builders (clansman keep, spawn village, black-castle lava)
+     behind the cover, then keep it up until the nearby land chunks are meshed by the WebAssembly workers.
+     The work runs from its own timer, one builder per turn, with a hard cap so a load can never hang. */
+  var FAR_BUILDERS = ['__clansmanInteriors378', '__spawnVillage379', '__hawthornCastle390', '__blackCastleLava369'];
+  var FAR_PLANNERS = ['__landmarks369', '__firmaDiscovery370', '__bridgesCairns371'];
+  var far = null;
+  function farApplies() {
+    if (typeof started === 'undefined' || !started) return false;
+    return farOffGrid();
+  }
+  function farOffGrid() {
+    if (typeof DIM !== 'undefined' && DIM && DIM.cur) return false;
+    var E = WIN.__glxWasmEngine, C3 = WIN.__c324;
+    if (!C3 || typeof C3.nearLeft !== 'function') return false;
+    if (!E) return !pageLoaded();
+    if (!E.on) return false;
+    if (P.x >= 0 && P.x < W && P.z >= 0 && P.z < D) {
+      /* A world opened before the disc map had loaded is moved to its spawn only once started. */
+      var dm = WIN.__discMap364;
+      if (!pageLoaded()) return true;
+      return !!(dm && dm.on !== 0 && W >= 600 && dm.spawnPlaced && !dm.spawnPlaced());
+    }
+    return true;
+  }
+  function farFinish(why) { U.farWhy = why; U.farBusy = 0; warmBase = -1; if (far) { far.done = 1; U.farMs = Math.round(performance.now() - far.t0); } }
+  function runBuilder(name) {
+    var B = WIN[name];
+    if (!B || typeof B.tick !== 'function') return;
+    if (name === '__hawthornCastle390') {
+      /* Its site choice only runs once the cover is down, and the lava valley sits on that site.
+         Let it choose now, inside this one call, so the lava lands exactly where it would after the cover lifts. */
+      if (B.siteReady) return;
+      var ld = $('scr-loading'), mn = $('menu'), bt = $('scr-boot');
+      var wasOn = !!(ld && ld.classList.contains('on')), wasShown = !!(mn && !mn.classList.contains('hidden'));
+      if (bt && bt.classList.contains('on')) return;
+      U.farInside = 1;
+      if (wasOn) ld.classList.remove('on');
+      if (wasShown) mn.classList.add('hidden');
+      try { B.tick(); } finally {
+        if (wasOn) ld.classList.add('on');
+        if (wasShown) mn.classList.remove('hidden');
+        U.farInside = 0;
+      }
+      return;
+    }
+    if (!B.built) B.tick();
+  }
+  /* Modules after the core are separate classic scripts. If the world is opened while they are still arriving,
+     wait for the whole page so every builder, overlay and render hook is in place before the cover lifts. */
+  function pageLoaded() { return document.readyState !== 'loading'; }
+  function farStep() {
+    var F = far;
+    if (!F || F.done) return;
+    try {
+      if (U.done || U.locked || !U.active) { farFinish('closed'); return; }
+      var now = performance.now();
+      if (F.phase < 0) {
+        if (!pageLoaded() && now - F.t0 < 30000) { U.farWhy = 'page'; F.timer = setTimeout(F.fn, 50); return; }
+        var dm = WIN.__discMap364;
+        if (dm && dm.on !== 0 && W >= 600 && dm.spawnPlaced && !dm.spawnPlaced() && now - F.t0 < 36000) { U.farWhy = 'spawn'; F.timer = setTimeout(F.fn, 50); return; }
+        if (P.x >= 0 && P.x < W && P.z >= 0 && P.z < D) { farFinish('inside'); return; }
+        if (!WIN.__glxWasmEngine || !WIN.__glxWasmEngine.on) { farFinish('nowasm'); return; }
+        U.pageWait = Math.round(now - F.t0);
+        F.phase = 0; F.t0 = now;
+      }
+      if (now - F.t0 > 24000) { farFinish('cap'); return; }
+      var C3 = WIN.__c324;
+      if (F.phase === 0) {
+        var wait = false;
+        for (var i = 0; i < FAR_PLANNERS.length; i++) { var Q = WIN[FAR_PLANNERS[i]]; if (Q && !Q.off && !Q.planned && !Q.err) wait = true; }
+        if (wait && now - F.t0 < 3000) { U.farWhy = 'plan'; }
+        else F.phase = 1;
+      } else if (F.bi < FAR_BUILDERS.length) {
+        var nm = FAR_BUILDERS[F.bi++];
+        U.farWhy = nm;
+        try { runBuilder(nm); } catch (_) {}
+        if (F.bi >= FAR_BUILDERS.length) F.landT = performance.now();
+      } else {
+        if (typeof C3.coverTick === 'function') C3.coverTick(); else C3.tickNow();
+        var left = C3.nearLeft(2);
+        U.farLeft = left;
+        var lt = performance.now() - F.landT;
+        if (lt < 6000 && (left > 0 || (left < 0 && lt < 1500))) U.farWhy = 'land';
+        else {
+          var Bk = WIN.__glxAtlasBake;
+          if (Bk && Bk.busy() && lt < 3000) U.farWhy = 'atlas';
+          else {
+            try { if (typeof renderer !== 'undefined' && renderer && renderer.compile) renderer.compile(scene, camera); } catch (_) {}
+            farFinish(left > 0 ? 'land-cap' : 'ok');
+            return;
+          }
+        }
+      }
+    } catch (e) { farFinish('error'); return; }
+    F.timer = setTimeout(F.fn, 16);
+  }
+  function farReady() {
+    try {
+      if (far && far.forT === U.t0) return !!far.done;
+      if (!farApplies()) return true;
+      far = { forT: U.t0, t0: performance.now(), phase: -1, bi: 0, landT: 0, done: 0, timer: 0, fn: function () { farStep(); } };
+      far.fn.__tgFree = 1; U.farBusy = 1; U.farWhy = 'page';
+      far.timer = setTimeout(far.fn, 0);
+      return false;
+    } catch (_) {}
+    return true;
+  }
   function ready() {
     var st = stats(); U.need = st.need; U.got = st.got;
     try { if (((U.prevGot || 0) - st.got >= 8 || (typeof dirtyAll !== 'undefined' && dirtyAll)) && (U.wipes = (U.wipes || 0) + 1) <= 2) U.lastWipe = performance.now(); } catch (_) {}   /* v1.2.303: only the first 2 wipes count */
@@ -114,7 +221,8 @@
        for ever on slow phones. The clock starts when the land ring is first complete AFTER terrain generation (not while it is held); 25 s later it
        lifts if at least 70% of the ring is built (the quiet/warm waits are skipped, never the ring itself). */
     try { var GLr = WIN.__glenLoad; if (st.need && st.got >= st.need && !U.ringT && GLr && !GLr.held && !GLr._g9 && (GLr.genDone || (U.clickT && performance.now() - U.clickT > 20000))) U.ringT = performance.now(); } catch (_) {}
-    if (U.ringT && st.need && st.got >= 0.7 * st.need && performance.now() - U.ringT > (WIN.__noLoadFix330 ? 25000 : 8000)) { U.why = 'ring-ceiling'; return true; }
+    if (U.ringT && !far && typeof started !== 'undefined' && started && st.need && st.got >= st.need && settled()) farReady();
+    if (U.ringT && st.need && st.got >= 0.7 * st.need && performance.now() - U.ringT > (WIN.__noLoadFix330 ? 25000 : 8000)) { if (typeof started !== 'undefined' && !started && farOffGrid() && (U.farEnter = (U.farEnter || 0) + 1) < 40) { U.entering = 1; try { showScreen('none'); } catch (_) {} try { started = true; } catch (_) {} return false; } if (typeof started !== 'undefined' && started) { if (!farReady()) return false; if (far && far.done && !U.farWarmDone) { if (!warmGpu() && performance.now() - (U.farWarmT || (U.farWarmT = performance.now())) < 4000) return false; U.farWarmDone = 1; } } U.why = 'ring-ceiling'; return true; }
     U.prevGot = st.got;
     if (timedOut()) { U.why = 'timeout'; return true; }
     if (!st.need || st.got < st.need) { warmBase = -1; U.stableSince = 0; return false; }
@@ -124,6 +232,7 @@
     if (!U.stableSince) { U.stableSince = performance.now(); return false; }
     if (performance.now() - U.stableSince < (WIN.__noLoadFix330 ? 1000 : 250)) return false;
     if (!settled()) return false;
+    if (!farReady()) { warmBase = -1; return false; }
     // v1.2.290: the land is built; step into the world behind the cover (screen 'none', started) so the 2 warm frames are real game frames
     try {
       if (typeof started !== 'undefined' && !started) {
@@ -200,7 +309,7 @@
   }, 100);
   function tick() {
     try {
-      if (gtaMode()) return;
+      if (U.farInside || gtaMode()) return;
       // GLX-LOADONCE: once the cover has lifted for this world load it never comes back.
       if (U.done || U.locked) { setMute(false); return; }
       if (!U.clickT) { try { if (typeof current !== 'undefined' && current) U.clickT = performance.now(); } catch (_) {} }
@@ -237,7 +346,7 @@
       var ssP = showScreen;
       showScreen = function (name) {
         var r = ssP.apply(this, arguments);
-        try { if (name === 'none' && !gtaMode() && U.active && !U.done && !U.locked && !ready()) { U.holds++; showLoading(); paintProgress(); } } catch (_) {}
+        try { if (name === 'none' && !U.farInside && !gtaMode() && U.active && !U.done && !U.locked && !ready()) { U.holds++; showLoading(); paintProgress(); } } catch (_) {}
         return r;
       };
       showScreen.__loadLive = 1;
@@ -248,7 +357,7 @@
     var ew0 = typeof enterWorld === 'function' ? enterWorld : null;
     if (ew0 && !ew0.__loadOnce) {
       var ewN = function () {
-        try { U.locked = 0; U.done = 0; U.active = 0; U.sawLoading = 0; U.errs = 0; U.clickT = 0; U.holds = 0; holding = 0; U.entering = 0; U.ringT = 0; U.wipes = 0; U.lastWipe = 0; warmBase = -1; U.frames = 0; U.readyT = 0; } catch (_) {}
+        try { far = null; U.farWhy = ''; U.farBusy = 0; U.farWarmDone = 0; U.farWarmT = 0; U.farEnter = 0; U.locked = 0; U.done = 0; U.active = 0; U.sawLoading = 0; U.errs = 0; U.clickT = 0; U.holds = 0; holding = 0; U.entering = 0; U.ringT = 0; U.wipes = 0; U.lastWipe = 0; warmBase = -1; U.frames = 0; U.readyT = 0; } catch (_) {}
         return ew0.apply(this, arguments);
       };
       ewN.__loadOnce = 1;

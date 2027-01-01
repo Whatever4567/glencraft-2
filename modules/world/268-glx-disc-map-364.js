@@ -16,10 +16,28 @@
   var cl = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var ss = function (t) { t = cl(t, 0, 1); return t * t * (3 - 2 * t); };
   var hs = function (i, j) { var s = Math.sin(i * 127.1 + j * 311.7 + 19.7) * 43758.5453; return s - Math.floor(s); };
+  /* Lattice memo for the value noise: hs() is pure and vn() only ever asks for integer lattice points,
+     so each corner hash is computed once and reused (bit-identical results). */
+  var _lhI = new Float64Array(65536), _lhJ = new Float64Array(65536), _lhV = new Float64Array(65536);
+  _lhI.fill(NaN);
+  function lh(i, j) {
+    var s = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) & 65535;
+    if (_lhI[s] === i && _lhJ[s] === j) return _lhV[s];
+    var v = hs(i, j);
+    _lhI[s] = i; _lhJ[s] = j; _lhV[s] = v;
+    return v;
+  }
+  /* The four corners of a noise cell are kept together, so one lookup serves the whole cell. */
+  var _vcI = new Float64Array(32768).fill(NaN), _vcJ = new Float64Array(32768), _vcV = new Float64Array(32768 * 4);
   var vn = function (x, z) {
     var i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j;
     var u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b);
-    return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - w) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * w;
+    var s = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) & 32767, o = s << 2;
+    if (_vcI[s] !== i || _vcJ[s] !== j) {
+      _vcI[s] = i; _vcJ[s] = j;
+      _vcV[o] = lh(i, j); _vcV[o + 1] = lh(i + 1, j); _vcV[o + 2] = lh(i, j + 1); _vcV[o + 3] = lh(i + 1, j + 1);
+    }
+    return (_vcV[o] * (1 - u) + _vcV[o + 1] * u) * (1 - w) + (_vcV[o + 2] * (1 - u) + _vcV[o + 3] * u) * w;
   };
   var fbm = function (x, z) { return vn(x, z) * 0.55 + vn(x * 2.07 + 4.2, z * 2.07 - 2.6) * 0.3 + vn(x * 4.1 - 6.1, z * 4.1 + 1.7) * 0.15; };
   var ridged = function (x, z) {
@@ -72,6 +90,12 @@
     var c = center();
     return [x - c[0], z - c[1]];
   }
+  /* allocation-free copies of scale()/center() for the per-voxel paths */
+  var _gW = NaN, _gD = NaN, _gS = 1, _gCX = 0, _gCZ = 0;
+  function geo() {
+    if (_gW === W && _gD === D) return;
+    var c = center(); _gS = scale(); _gCX = c[0]; _gCZ = c[1]; _gW = W; _gD = D;
+  }
 
   function regionOf(lx, lz, landKind, r) {
     var R = U.radii();
@@ -119,20 +143,66 @@
     return { d: best, t: tBest };
   }
 
-  var _scK = new Float64Array(8192);
-  var _scV = new Array(8192);
-  var _scS = -1;
+  /* ---- Generated-land column cache ----
+     blockAt() is a pure function of (x, y, z, world size, SEA/H, the spawn-valley grid, T ids).
+     Everything generated is kept in 16x16 column tiles: the terrain sample of each column and,
+     lazily, each generated voxel. Player edits live outside this (in __c320.edits), so they are
+     never cached here. The whole cache is dropped whenever any of those inputs changes. */
+  var _tiles = new Map(), _lt = null, _tGen = 0;
+  var _tW = -1, _tD = -1, _tH = -1, _tS = -1, _tWd = null, _tVg = -9, _tVw = null, _tSig = 0, _tChk = 0;
+  var _TKEYS = ['SLATE','DEEPSLATE','BLACKSTONE','OBSIDIAN','BASALTCOL','MAGMA','LAVA','PACKSNOW','SNOW','GRAVEL','PODZOL','MOSS','MOSSBLK','SAND','DIRT','WATER','STONE','GRASS','PEAT','BLOSSOM','HEATHER','MUD','COBBLE','MOSSYBRICK','DIAMONDORE','REDORE','GOLDORE','IRONORE','COPPERORE','COALORE','RUBYORE','PLANKS','LOG','WOOL','STONEBRICK','DOOR','DOORTOP','QLANTERN','GLASS','FENCE','DANDELION','BLUEBELL','LEAVES','DAFFODIL','CYNVEIN','GDRIP','DARKSTONE','BASALT','MAGVEIN','MPLANK','MOSSYCOBBLE','TORCH','REEDS','TALLGRASS','THISTLE','FERN','PINELOG','PINELEAVES','BIRCHLOG','BIRCHLEAVES','YEWLOG','YEWLEAVES','ALDERLOG','ALDERLEAVES','ROTLOG','ROTLEAVES','JUNIPERLEAVES'];
+  function tSig() { var h = 0; for (var i = 0; i < _TKEYS.length; i++) { var v = T[_TKEYS[i]]; h = (Math.imul(h, 31) + (v === undefined ? 4095 : v)) | 0; } return h; }
+  function tileDrop() { _tiles.clear(); _lt = null; _fv = null; _tGen++; if (_col385) { _col385.clear(); _lc386Obj = null; } }
+  function tileSync() {
+    var wd = typeof world !== 'undefined' ? world : null;
+    if (_tW !== W || _tD !== D || _tH !== H || _tS !== SEA || _tWd !== wd || _tVg !== vgState || _tVw !== vgWorld) {
+      _tW = W; _tD = D; _tH = H; _tS = SEA; _tWd = wd; _tVg = vgState; _tVw = vgWorld; tileDrop();
+    }
+  }
+  var _tSigArmed = false, _tTick = 0;
+  var _csHot = false;
+  function tSigRearm() { _tSigArmed = false; _lt = null; _fv = null; _csHot = false; }
+  function tileAt(x, z) {
+    var tx = x >> 4, tz = z >> 4, t = _lt;
+    if (t !== null && t.tx === tx && t.tz === tz) return t;
+    tileSync();
+    if (!_tSigArmed) {
+      /* once per task: block ids registered late invalidate the cache */
+      _tSigArmed = true; queueMicrotask(tSigRearm);
+      var sg = tSig(); if (sg !== _tSig) { if (_tChk) tileDrop(); _tChk = 1; _tSig = sg; }
+    }
+    var k = (tx + 32768) * 65536 + (tz + 32768);
+    t = _tiles.get(k);
+    if (t === undefined) {
+      if (_tiles.size >= 300) {
+        /* drop the 40 least recently occupied tiles */
+        var n = 40, it = _tiles.keys(), gone = [];
+        while (n-- > 0) gone.push(it.next().value);
+        for (var gi = 0; gi < gone.length; gi++) _tiles.delete(gone[gi]);
+      }
+      t = { tx: tx, tz: tz, sm: new Array(256), top: new Int16Array(256), vx: null, sl: null, ns: 0, vh: H, age: 0, cv: null };
+      for (var q = 0; q < 256; q++) t.sm[q] = null;
+      _tiles.set(k, t);
+    }
+    else if (t.vx !== null && _tiles.size > 160) {
+      /* keep tiles that hold scanned columns near the young end */
+      if (t.age !== _tTick >> 6) { t.age = _tTick >> 6; _tiles.delete(k); _tiles.set(k, t); }
+    }
+    _tTick++;
+    _lt = t;
+    return t;
+  }
+  U.cacheGen = function () { tileSync(); return _tGen; };
   function sample(x, z) {
     var xi = x | 0, zi = z | 0;
-    var s = scale();
-    if (s !== _scS) { _scS = s; _scK.fill(1e18); }
-    var key = xi * 131072 + zi;
-    var slot = ((xi * 73856093) ^ (zi * 19349663)) & 8191;
-    if (_scK[slot] === key) return _scV[slot];
-    var _res = _sampleRaw(xi, zi, s);
-    _scK[slot] = key;
-    _scV[slot] = _res;
-    return _res;
+    tileSync();
+    var t = tileAt(xi, zi), i = ((xi & 15) << 4) | (zi & 15);
+    var sm = t.sm[i];
+    if (sm !== null) return sm;
+    sm = _sampleRaw(xi, zi, scale());
+    t.sm[i] = sm;
+    t.top[i] = topYOf(sm.h);
+    return sm;
   }
   /* v1.2.379: O(1) pro-builder terracing & sculpted landscape helpers */
   function terrace379(h, step, k) {
@@ -392,10 +462,10 @@
   var CAVES = [[-700, 40], [-760, -40], [-640, 120]];
   function juniperCave(x, y, z, sm) {
     if (!sm || sm.region !== 'juniper_moor') return null;
-    var c = center(), s = scale();
+    geo(); var s = _gS;
     var top = topYOf(sm.h);
     for (var i = 0; i < CAVES.length; i++) {
-      var cx = c[0] + CAVES[i][0] * s, cz = c[1] + CAVES[i][1] * s;
+      var cx = _gCX + CAVES[i][0] * s, cz = _gCZ + CAVES[i][1] * s;
       var dx = x - cx, dz = z - cz;
       var d = Math.hypot(dx, dz);
       if (d > 9) continue;
@@ -457,9 +527,15 @@
     var s = Math.sin(x * 127.1 + y * 269.5 + z * 311.7 + 37.2) * 43758.5453;
     return s - Math.floor(s);
   }
+  var _vX = new Float64Array(16384).fill(NaN), _vY = new Float64Array(16384), _vZ = new Float64Array(16384), _vV = new Float64Array(16384);
+  function vh3(x, y, z) {
+    var s = (Math.imul(x * 2 | 0, 73856093) ^ Math.imul(y * 8 | 0, 19349663) ^ Math.imul(z * 2 | 0, 83492791)) & 16383;
+    if (_vX[s] === x && _vY[s] === y && _vZ[s] === z) return _vV[s];
+    var v = hs3(x, y, z); _vX[s] = x; _vY[s] = y; _vZ[s] = z; _vV[s] = v; return v;
+  }
   function veinHit(x, y, z, cellShift, thresh, seed) {
     var cx = x >> cellShift, cy = y >> cellShift, cz = z >> cellShift;
-    var r = hs3(cx + seed, cy * 1.37 - seed, cz + seed * 0.5);
+    var r = vh3(cx + seed, cy * 1.37 - seed, cz + seed * 0.5);
     if (r >= thresh) return false;
     var ox = (cx << cellShift) + 1 + Math.floor(hs3(cx, cy, cz + seed) * ((1 << cellShift) - 2));
     var oy = (cy << cellShift) + 1 + Math.floor(hs3(cx + seed, cy, cz) * ((1 << cellShift) - 2));
@@ -527,11 +603,8 @@
     }
     if (y >= sea + 5 && y <= top) {
       var gx = Math.floor(x / 36), gz = Math.floor(z / 36);
-      if (hs3(gx, 9, gz) < 0.045) {
-        var cx = gx * 36 + 18, cz = gz * 36 + 18;
-        var dx = x - cx, dz = z - cz;
-        if (dx * dx + dz * dz <= 3) return true;
-      }
+      var dx = x - (gx * 36 + 18), dz = z - (gz * 36 + 18);
+      if (dx * dx + dz * dz <= 3 && hs3(gx, 9, gz) < 0.045) return true;
     }
     return false;
   }
@@ -540,13 +613,14 @@
     var sea = SEA0();
     if (top < sea + 18) return 0;
     if (y < sea + 3 || y > top - 5) return 0;
+    if (!(hs3(x, y + 5, z) < 0.62)) return 0;
     if (mtnCavernAir391(x, y, z, sm, top)) return 0;
     if (
       mtnCavernAir391(x + 1, y, z, sm, top) || mtnCavernAir391(x - 1, y, z, sm, top) ||
       mtnCavernAir391(x, y + 1, z, sm, top) || mtnCavernAir391(x, y - 1, z, sm, top) ||
       mtnCavernAir391(x, y, z + 1, sm, top) || mtnCavernAir391(x, y, z - 1, sm, top)
     ) {
-      if (hs3(x, y + 5, z) < 0.62) return T.RUBYORE;
+      return T.RUBYORE;
     }
     return 0;
   }
@@ -871,7 +945,8 @@
     return cx >= 15 && cx <= 17 && cz >= 15 && cz <= 17;
   }
   function stairAt(x, y, z, top, bands) {
-    var cx = modp(x, 34), cz = modp(z, 34);
+    var cx = modp(x, 34); if (cx < 12 || cx > 22) return null;
+    var cz = modp(z, 34);
     if (cx < 12 || cx > 22 || cz < 13 || cz > 19) return null;
     var yTop = top - 6;
     var yBot = bands.b4;
@@ -900,8 +975,12 @@
     var cw = typeof W === 'number' ? W : 0, cd = typeof D === 'number' ? D : 0;
     if (cw !== _col385W || cd !== _col385D) { _col385.clear(); _col385W = cw; _col385D = cd; _lc386X = 1e18; _lc386Obj = null; }
     if (x === _lc386X && z === _lc386Z && top === _lc386Top && _lc386Obj) return _lc386Obj;
-    var key = (x + 131072) * 262144 + (z + 131072);
-    var c = _col385.get(key);
+    var tl = null, ti = 0, key, c;
+    if ((x | 0) === x && (z | 0) === z) {
+      tl = tileAt(x, z); ti = ((x & 15) << 4) | (z & 15);
+      if (tl.cv === null) tl.cv = new Array(256).fill(undefined);
+      c = tl.cv[ti];
+    } else { key = (x + 131072) * 262144 + (z + 131072); c = _col385.get(key); }
     if (c && c.top === top) { _lc386X = x; _lc386Z = z; _lc386Top = top; _lc386Obj = c; return c; }
     c = {
       top: top,
@@ -910,10 +989,12 @@
       h1: -1, h2: -1, h3: -1, h4: -1,
       r1: -1, r2: -1, p3: -1, l4: -1, sc: -1,
       gal: null, gy: -1,
-      dSpawn: null
+      dSpawn: null, st: false, sg: -1, pl: null, mMin391: undefined, tc: undefined, tcSm: null
     };
-    if (_col385.size > 16384) _col385.clear();
-    _col385.set(key, c);
+    var _sx = modp(x, 34), _sz = modp(z, 34);
+    c.st = !(_sx < 12 || _sx > 22 || _sz < 13 || _sz > 19);
+    if (tl !== null) tl.cv[ti] = c;
+    else { if (_col385.size > 16384) _col385.clear(); _col385.set(key, c); }
     _lc386X = x; _lc386Z = z; _lc386Top = top; _lc386Obj = c;
     return c;
   }
@@ -939,7 +1020,7 @@
     var LAN = T.QLANTERN || 216;
     var LEAF = T.LEAVES || 9;
 
-    var stair = stairAt(x, y, z, top, bands);
+    var stair = _c385.st ? stairAt(x, y, z, top, bands) : null;
     if (stair === 'step') return T.COBBLE;
     if (stair === 'air') return 0;
     if (_c385.shaft && y <= top - 5 && y >= bands.b4) return 0;
@@ -963,7 +1044,7 @@
         if (dg > 0.84) return BAS;
         return DARK;
       }
-      var sg = fbm(x * 0.11 + 2.4, z * 0.11 - 1.8);
+      var sg = _c385.sg; if (sg < 0) sg = _c385.sg = fbm(x * 0.11 + 2.4, z * 0.11 - 1.8);
       if (sg > 0.66) return T.COBBLE;
       if (hs3(x, y, z) < 0.08) return T.MOSSYCOBBLE || T.COBBLE;
       return T.STONE;
@@ -996,11 +1077,15 @@
     }
 
     var cell = tier === 1 ? 10 : (tier === 4 ? 12 : 9);
-    var pillar = pillarAt(x, z, cell, tier === 1 ? 1 : 0);
-    var lift = archLift(x, z, cell);
-    var localCeil = ceil - (pillar ? 0 : (2 - lift));
-    if (localCeil < floor + 3) localCeil = floor + 3;
-    if (tier !== 1) localCeil = ceil;
+    var PL = _c385.pl; if (PL === null) PL = _c385.pl = [-1, -1, -1, -1, -1, -1];
+    var pillar = PL[tier];
+    if (pillar < 0) pillar = PL[tier] = pillarAt(x, z, cell, tier === 1 ? 1 : 0) ? 1 : 0;
+    var localCeil = ceil;
+    if (tier === 1) {
+      var lift = PL[5]; if (lift < 0) lift = PL[5] = archLift(x, z, cell);
+      localCeil = ceil - (pillar ? 0 : (2 - lift));
+      if (localCeil < floor + 3) localCeil = floor + 3;
+    }
 
     if (tier === 1) {
       var riv = _c385.r1; if (riv === -1) riv = _c385.r1 = riverBand(x, z, 26, 2.6, 1.2) ? 1 : 0;
@@ -1039,7 +1124,7 @@
       if (y > ceil) return MOSSB;
       var drop = ceil - y;
       var curtain = modp(x + Math.floor(z / 2), 4) === 0 || modp(z + Math.floor(x / 3), 5) === 0;
-      var len = 3 + Math.floor(hs3(x, 6, z) * 5);
+      var len = curtain ? 3 + Math.floor(hs3(x, 6, z) * 5) : 0;
       if (curtain && drop >= 1 && drop <= len && hs3(x, 7, z) < 0.86) return MOSSB;
       if (y === ceil) return MOSSB;
       if (y === floor + 1 && !riv2 && modp(x, 9) === 4 && modp(z, 9) === 4) return LAN;
@@ -1092,10 +1177,52 @@
   U.strataAt = strataAt;
   U.strataBands = strataBands;
 
+  /* Voxel storage is handed out per column in slabs of 8 columns, and only once a column is
+     read a second time, so scattered one-off probes (ore placement at world creation) allocate nothing. */
+  var _fx = 1e18, _fz = 1e18, _fv = null, _fo = 0, _ftop = 0, _fsm = null;
+  function colSlab(t, i) {
+    var vh = t.vh, n = t.ns++, s = n >> 3;
+    var slab = t.sl[s];
+    if (!slab) { slab = t.sl[s] = new Uint16Array(8 * vh); slab.fill(65535); }
+    t.vx[i] = n + 1;
+    return n;
+  }
   function blockAt(x, y, z) {
-    x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
-    var sm = sample(x, z);
-    if (y >= 0 && y < VG_H) {
+    if ((x | 0) !== x) x = Math.floor(x);
+    if ((y | 0) !== y) y = Math.floor(y);
+    if ((z | 0) !== z) z = Math.floor(z);
+    tileSync();
+    if (x === _fx && z === _fz && _fv !== null) {
+      if (y >= 0 && y < _tH) {
+        var o0 = _fo + y, c0 = _fv[o0];
+        if (c0 !== 65535) return c0;
+        var fv = _fv, g1 = _tGen, r0 = blockRaw(x, y, z, _fsm, _ftop);
+        if (g1 === _tGen && typeof r0 === 'number' && r0 >= 0 && r0 < 65535 && (r0 | 0) === r0) fv[o0] = r0;
+        return r0;
+      }
+      return blockRaw(x, y, z, _fsm, _ftop);
+    }
+    var t = tileAt(x, z), i = ((x & 15) << 4) | (z & 15);
+    var sm = t.sm[i];
+    if (sm === null) { sm = sample(x, z); t = tileAt(x, z); }
+    if (y < 0 || y >= H) return blockRaw(x, y, z, sm, t.top[i]);
+    var idx = t.vx;
+    if (idx === null) { idx = t.vx = new Int16Array(256); t.sl = []; }
+    var e = idx[i];
+    if (e === 0) { idx[i] = -1; _fv = null; return blockRaw(x, y, z, sm, t.top[i]); }
+    var n = e > 0 ? e - 1 : colSlab(t, i);
+    var vx = t.sl[n >> 3];
+    _fx = x; _fz = z; _fv = vx; _fo = (n & 7) * t.vh; _ftop = t.top[i]; _fsm = sm;
+    var o = _fo + y, cv = vx[o];
+    if (cv !== 65535) return cv;
+    var g0 = _tGen;
+    var r = blockRaw(x, y, z, sm, _ftop);
+    if (g0 !== _tGen) return r;
+    if (typeof r === 'number' && r >= 0 && r < 65535 && (r | 0) === r) vx[o] = r;
+    return r;
+  }
+  function blockRaw(x, y, z, sm, topC) {
+    if (y >= 0 && y < VG_H && (vgState === 0 || (x >= vgX0 && x < vgX0 + VG_N && z >= vgZ0 && z < vgZ0 + VG_N))) {
       var _vb = valleyAt377(x, y, z);
       if (_vb >= 0) {
         if (y > 2 && (_vb === T.STONE || _vb === T.DIRT || _vb === T.GRASS)) {
@@ -1122,9 +1249,8 @@
       }
     }
     if (sm.void) return 0;
-    var cave = juniperCave(x, y, z, sm);
-    if (cave !== null) return cave;
-    var top = topYOf(sm.h);
+    if (sm.region === 'juniper_moor') { var cave = juniperCave(x, y, z, sm); if (cave !== null) return cave; }
+    var top = topC;
     if (y > top) {
       if (sm.h < 0 && y <= SEA0()) return T.WATER;
       if (y > top + 15) return 0;
@@ -1132,13 +1258,15 @@
       var _scv = _sc388.sc;
       if (_scv === -1) _scv = _sc388.sc = naturalCave(x, top, z, sm, top) ? 1 : 0;
       if (_scv) return 0;
-      var tree = treeBlock(x, y, z, sm, top);
+      var _tc = _sc388.tc;
+      if (_tc === undefined || _sc388.tcSm !== sm) { _tc = _sc388.tc = treeSetup(x, z, sm); _sc388.tcSm = sm; }
+      var tree = _tc === false ? 0 : treeBlock(x, y, z, sm, top, _tc);
       if (tree) return tree;
       if (y === top + 1 && sm.land && !sm.river && !sm.lava && !sm.path && sm.h >= 1.2) {
         var tp = sm.top;
         if (tp === T.GRASS || tp === T.HEATHER || tp === (T.MOSS || 144) || tp === (T.MOSSBLK || 401) || tp === (T.PODZOL || 142)) {
-          var fp = local(x, z), fs = scale();
-          var flx = fp[0] / fs, flz = fp[1] / fs;
+          geo(); var fs = _gS;
+          var flx = (x - _gCX) / fs, flz = (z - _gCZ) / fs;
           if (!(sm.region === 'oak_woods' && Math.hypot(flx - 200, flz - 180) < 24)) {
             var fh = hs(x * 1.7 + 13.3, z * 2.3 - 7.1);
             if (sm.region === 'alder_fens' && sm.h < 2.6 && fh < 0.22) return T.REEDS || 239;
@@ -1207,17 +1335,17 @@
   }
 
   /* v1.2.379: O(1) sculpted pro-builder multi-tier trees */
-  function treeBlock(x, y, z, sm, top) {
-    var dy = y - top;
-    if (dy < 1 || dy > 15) return 0;
-    if (!sm.land || sm.h < 1.8 || sm.path || sm.river || sm.lava) return 0;
+  /* Per-column tree parameters: every value here is independent of y. */
+  var _tcX = 1e18, _tcZ = 1e18, _tcSm = null, _tcV = false, _tcGen = -1;
+  function treeSetup(x, z, sm) {
+    if (!sm.land || sm.h < 1.8 || sm.path || sm.river || sm.lava) return false;
     var region = sm.region;
-    if (region === 'ice_wall' || region === 'ocean' || region === 'space') return 0;
-    if ((region === 'scots_pine' || region === 'snowdonia' || region === 'outer_realms' || region === 'outer_continent' || region === 'heather_moor') && sm.h > 21) return 0;
-    var p = local(x, z), s = scale();
-    var lx = p[0] / s, lz = p[1] / s;
-    if (region === 'oak_woods' && Math.hypot(lx - 200, lz - 180) < 34) return 0;
-    if (region === 'yew_woods' && Math.hypot(lx - 50, lz - 700) < 18) return 0;
+    if (region === 'ice_wall' || region === 'ocean' || region === 'space') return false;
+    if ((region === 'scots_pine' || region === 'snowdonia' || region === 'outer_realms' || region === 'outer_continent' || region === 'heather_moor') && sm.h > 21) return false;
+    geo(); var s = _gS;
+    var lx = (x - _gCX) / s, lz = (z - _gCZ) / s;
+    if (region === 'oak_woods' && Math.hypot(lx - 200, lz - 180) < 34) return false;
+    if (region === 'yew_woods' && Math.hypot(lx - 50, lz - 700) < 18) return false;
 
     var cell = 7;
     var cx = Math.floor(x / cell), cz = Math.floor(z / cell);
@@ -1240,14 +1368,14 @@
       var yd2 = Math.hypot(lx - 50, lz - 700);
       if (yd2 >= 18 && yd2 < 42) dens = 0.72;
     }
-    if (h0 > dens) return 0;
+    if (h0 > dens) return false;
 
     var tx = cx * cell + 3, tz = cz * cell + 3;
     var dx = x - tx, dz = z - tz, adx = Math.abs(dx), adz = Math.abs(dz);
-    if (adx > 3 || adz > 3) return 0;
+    if (adx > 3 || adz > 3) return false;
     var h1 = hs(cx * 11.3 - 4.1, cz * 5.9 + 8.7);
     var kind = treeKind(region, h1);
-    if (!kind) return 0;
+    if (!kind) return false;
 
     var log = T.LOG, leaf = T.LEAVES;
     if (kind === 'pine') { log = T.PINELOG || 135; leaf = T.PINELEAVES || 146; }
@@ -1259,6 +1387,20 @@
     else if (kind === 'juniper') { log = T.PINELOG || 135; leaf = T.JUNIPERLEAVES || 253; }
 
     var h2 = hs(cx * 17.1 + 2.2, cz * 13.7 - 6.4);
+    return { dx: dx, dz: dz, adx: adx, adz: adz, kind: kind, log: log, leaf: leaf, h2: h2 };
+  }
+  function treeCol(x, z, sm) {
+    if (x === _tcX && z === _tcZ && sm === _tcSm && _tcGen === _tGen) return _tcV;
+    var v = treeSetup(x, z, sm);
+    _tcX = x; _tcZ = z; _tcSm = sm; _tcV = v; _tcGen = _tGen;
+    return v;
+  }
+  function treeBlock(x, y, z, sm, top, tc) {
+    var dy = y - top;
+    if (dy < 1 || dy > 15) return 0;
+    var q = tc === undefined ? treeCol(x, z, sm) : tc;
+    if (q === false) return 0;
+    var dx = q.dx, dz = q.dz, adx = q.adx, adz = q.adz, kind = q.kind, log = q.log, leaf = q.leaf, h2 = q.h2;
     var d2 = dx * dx + dz * dz;
 
     if (kind === 'juniper') {
@@ -1310,6 +1452,27 @@
     if (rMax === 3 && d2 >= 9 && hs(x * 5.7 + dy, z * 3.9 - dy) < 0.35) return 0;
     return leaf;
   }
+
+  /* What the generated air above a column can contain, for the biome crown pass.
+     Returns 0 when it cannot classify (caller must scan), 1 when nothing but flora at top+1
+     can appear in top+1..top+18, 2 when only leaves of the shared tree leaf id can appear,
+     3 when a generated log may appear. */
+  U.airKind = function (x, z, top) {
+    if (vgState === 0 || (vgState === 1 && x >= vgX0 && x < vgX0 + VG_N && z >= vgZ0 && z < vgZ0 + VG_N)) return 0;
+    var sm = sample(x, z);
+    if (sm.void) return 1;
+    if (topYOf(sm.h) !== top) return 0;
+    if (sm.h < 0 && top + 1 <= SEA0()) return 0;
+    var c = col385(x, z, top);
+    var q = c.tc; if (q === undefined || c.tcSm !== sm) q = c.tc = treeSetup(x, z, sm), c.tcSm = sm;
+    if (q === false) return 1;
+    var kind = q.kind, ad = q.adx + q.adz;
+    if (kind === 'black') return ad <= 2 ? 3 : 2;
+    if (ad === 0) return 3;
+    if ((kind === 'oak' || kind === 'yew') && ad === 1) return 3;
+    return 2;
+  };
+  U.airLeaf = function (x, z, top) { return col385(x, z, top).tc.leaf; };
 
   function home() {
     try { return !(typeof DIM !== 'undefined' && DIM && DIM.cur) && typeof W === 'number' && W >= 600; } catch (_) { return false; }
@@ -1383,9 +1546,12 @@
 
   var _cSpotsCache = null, _cSpotsT = 0, _cSpotsN = -1, _cSpotsBm = -1;
   function castleSpots(force) {
-    var now = performance.now();
     var gLen = (typeof g9castles !== 'undefined' && g9castles) ? g9castles.length : 0;
     var bm = U.blackMoved ? 1 : 0;
+    /* within one task the clock check is done once */
+    if (_csHot && !force && gLen === _cSpotsN && bm === _cSpotsBm) return _cSpotsCache;
+    var now = performance.now();
+    if (_tSigArmed) _csHot = true;
     if (!force && _cSpotsCache && gLen === _cSpotsN && bm === _cSpotsBm && (now - _cSpotsT) < 2000) return _cSpotsCache;
     var L = [];
     try { if (typeof g9castles !== 'undefined' && g9castles) for (var i = 0; i < g9castles.length; i++) if (g9castles[i]) L.push(g9castles[i]); } catch (_) {}
@@ -1768,6 +1934,7 @@
   U.settleSpawn376 = settleSpawn376;
 
   var placedSpawn = false;
+  U.spawnPlaced = function () { return placedSpawn || spawnTries >= 40; };
   function placeSpawn(force) {
     if (!home() || typeof P === 'undefined') return;
     try {
@@ -1916,6 +2083,50 @@
     }
   } catch (e) { ERR('sph', e); }
 
+  /* Column index over __c320.edits so the common "no edit here" read needs no string key.
+     The Map stays the source of truth; set/delete/clear keep the index in step. */
+  var _edM = null, _edC = null, _edBad = false, _edX = NaN, _edZ = NaN, _edCol = undefined;
+  function edKey(x, z) { return (x + 65536) * 131072 + (z + 65536); }
+  function edParse(k) {
+    if (typeof k !== 'string') return null;
+    var a = k.indexOf(','), b = k.indexOf(',', a + 1);
+    if (a < 1 || b < 0) return null;
+    var x = +k.slice(0, a), y = +k.slice(a + 1, b), z = +k.slice(b + 1);
+    if (!Number.isInteger(x) || !Number.isInteger(y) || !Number.isInteger(z) || Math.abs(x) >= 65536 || Math.abs(z) >= 65536) return null;
+    if (k !== (x + ',' + y + ',' + z)) return null;
+    return [x, y, z];
+  }
+  function edAdd(k, v) {
+    if (_edBad) return;
+    var q = edParse(k);
+    if (!q) { _edBad = true; return; }
+    var ck = edKey(q[0], q[2]), c = _edC.get(ck);
+    if (c === undefined) { c = new Map(); _edC.set(ck, c); }
+    c.set(q[1], v);
+    _edX = NaN;
+  }
+  function edIndex(m) {
+    if (m === _edM) return true;
+    if (!(m instanceof Map)) return false;
+    _edM = m; _edC = new Map(); _edBad = false; _edX = NaN;
+    var C = _edC;
+    m.forEach(function (v, k) { edAdd(k, v); });
+    var s0 = m.set, d0 = m.delete, c0 = m.clear;
+    m.set = function (k, v) { if (_edM === m) edAdd(k, v); return s0.call(this, k, v); };
+    m.delete = function (k) {
+      var r = d0.call(this, k);
+      if (r && _edM === m && !_edBad) { var q = edParse(k); var c = q && C.get(edKey(q[0], q[2])); if (c) { c.delete(q[1]); if (!c.size) C.delete(edKey(q[0], q[2])); } _edX = NaN; }
+      return r;
+    };
+    m.clear = function () { if (_edM === m) { C.clear(); _edBad = false; _edX = NaN; } return c0.call(this); };
+    return true;
+  }
+  function editAt(m, x, y, z) {
+    if ((m !== _edM && !edIndex(m)) || _edBad || !(x > -65536 && x < 65536 && z > -65536 && z < 65536) || x !== (x | 0) || y !== (y | 0) || z !== (z | 0)) return m.get(x + ',' + y + ',' + z);
+    if (x !== _edX || z !== _edZ) { _edX = x; _edZ = z; _edCol = _edC.get(edKey(x, z)); }
+    return _edCol === undefined ? undefined : _edCol.get(y);
+  }
+  WIN.__glxEditAt = editAt;
   function hookGetB() {
     try {
       if (typeof getB !== 'function' || getB.__disc364) return;
@@ -1932,12 +2143,12 @@
         try {
           var e = WIN.__c320;
           if (e && e.edits && e.edits.size) {
-            var v = e.edits.get(x + ',' + y + ',' + z);
+            var v = editAt(e.edits, x, y, z);
             if (v !== undefined) return v;
           }
         } catch (_) {}
         if (y < 0 || y >= H) return 0;
-        try { if (WIN.__gb6 && WIN.__gb6.blk) { var _gb = WIN.__gb6.blk(x, y, z); if (_gb !== undefined) return _gb; } } catch (_) {}
+        try { var _g6 = WIN.__gb6; if (_g6 && _g6.blk) { var _gb = _g6.blk(x, y, z); if (_gb !== undefined) return _gb; } } catch (_) {}
         return blockAt(x, y, z);
       };
       g.__disc364 = 1;

@@ -62,12 +62,19 @@
   /* flat Int16Array staged buffer during planning (0 string allocs, 0 live setB/c324 churn mid-plan) */
   var STAGE_BUF = null, STAGE_KEYS = null;
   var stX0 = 0, stZ0 = 0, stW = 0, stH = 92, stD = 0;
+  /* read-through snapshot of the live world under the staged plan, full world height:
+     planning only writes STAGE_BUF, so each live cell is fetched through getB at most once */
+  var BASE_BUF = null, baseH = 0, OUT_N = 0;
   function initStageBuf(sx, sz) {
     stX0 = sx - 72; stZ0 = sz - 70;
     stW = 152; stH = 92; stD = 142;
     STAGE_BUF = new Int16Array(stW * stH * stD);
     STAGE_BUF.fill(-1);
     STAGE_KEYS = new Map(); /* only changed cells (key -> v) */
+    baseH = Math.max(H, stH);
+    BASE_BUF = new Int32Array(stW * baseH * stD);
+    BASE_BUF.fill(-1);
+    OUT_N = 0;
   }
   function stageIdx(x, y, z) {
     var lx = x - stX0, lz = z - stZ0;
@@ -78,11 +85,17 @@
   function getv(x, y, z) {
     if (y < 0 || y >= H) return 0;
     if (STAGE_BUF) {
-      var si = stageIdx(x, y, z);
-      if (si >= 0) {
-        var sv = STAGE_BUF[si];
-        if (sv >= 0) return sv;
-      } else if (STAGE_KEYS) {
+      var lx = x - stX0, lz = z - stZ0;
+      if (lx >= 0 && lx < stW && lz >= 0 && lz < stD) {
+        if (y < stH) {
+          var sv = STAGE_BUF[(lx * stH + y) * stD + lz];
+          if (sv >= 0) return sv;
+        }
+        var bi = (lx * stD + lz) * baseH + y;
+        var bv = BASE_BUF[bi];
+        if (bv >= 0) return bv;
+        if (_getB) { try { bv = _getB(x, y, z) || 0; BASE_BUF[bi] = bv; return bv; } catch (_) {} }
+      } else if (OUT_N && STAGE_KEYS) {
         var mv = STAGE_KEYS.get(x + ',' + y + ',' + z);
         if (mv !== undefined) return mv;
       }
@@ -178,6 +191,7 @@
     try {
       if (typeof getB === 'function' && !getB.__glxOffgridV1) {
         var g0 = getB;
+        var _ogX = NaN, _ogZ = NaN, _ogL = null, _ogSeen = [];
         var gf = function (x, y, z) {
           var arr = WIN.__glxOffgridLayers;
           var al = arr ? arr.length : 0;
@@ -201,11 +215,29 @@
               if (ix >= box[0] && ix <= box[1] && iz >= box[2] && iz <= box[3]) {
                 var e1 = WIN.__c320;
                 if (e1 && e1.edits && e1.edits.size) {
-                  var ev = e1.edits.get(ix + ',' + iy + ',' + iz);
+                  var ev = WIN.__glxEditAt ? WIN.__glxEditAt(e1.edits, ix, iy, iz) : e1.edits.get(ix + ',' + iy + ',' + iz);
                   if (ev !== undefined) return ev;
                 }
-                var q = offgridRead(ix, iy, iz);
-                if (q >= 0) return q;
+                var hit;
+                if (ix === _ogX && iz === _ogZ) {
+                  hit = _ogL;
+                  if (hit === null) { for (var oj = 0; oj < al; oj++) if (arr[oj] !== _ogSeen[oj]) { hit = undefined; break; } }
+                  else hit = undefined;
+                }
+                if (hit === undefined) {
+                  _ogX = ix; _ogZ = iz; _ogL = null;
+                  if (_ogSeen.length !== al) _ogSeen.length = 0;
+                  for (var ok = 0; ok < al; ok++) {
+                    _ogSeen[ok] = arr[ok];
+                    var OL = arr[ok];
+                    if (_ogL === null && !(ix < OL.minX || ix > OL.maxX || iz < OL.minZ || iz > OL.maxZ)) _ogL = OL;
+                  }
+                  hit = _ogL;
+                }
+                if (hit !== null) {
+                  var q = offgridRead(ix, iy, iz);
+                  if (q >= 0) return q;
+                }
               }
             }
           }
@@ -232,6 +264,9 @@
     for (var i = arr.length - 1; i >= 0; i--) {
       if (arr[i].id === id) arr.splice(i, 1);
     }
+  }
+  function wasmPending() {
+    try { var E_ = WIN.__glxWasmEngine; if (!(E_ && E_.on && !E_.wasm && !E_.err && E_.workers > 0 && typeof WIN.Worker !== 'undefined')) return false; if (!wasmPending.t0) wasmPending.t0 = performance.now(); return performance.now() - wasmPending.t0 < 8000; } catch (_) { return false; }
   }
   function rebuildC324Chunks(chunkSet, syncMode) {
     try {
@@ -319,15 +354,9 @@
       var piv0 = ax0 === 2 ? [0, 0, 0] : ((f1 && f1.piv) ? f1.piv.slice() : [0, 0, 0]);
       var band0 = (typeof c.band === 'number') ? c.band : (Math.floor(Math.min(SEA - 12, (P0 ? P0.y : SEA + 10) - 40) / 8) * 8);
 
-      if (syncMode) {
-        for (var si = 0; si < inRange.length; si++) {
-          var it0 = inRange[si];
-          clearChunkSlabs(it0[3]);
-          if (c.dirty && typeof c.dirty.delete === 'function') c.dirty.delete(it0[3]);
-          try { c.mesh(ax0, piv0, it0[1], it0[2], band0); } catch (_) {}
-        }
-        return;
-      }
+      /* Never rebuild the spawn-village chunks synchronously in one go: hand them to the
+         earth324 streamer, which meshes them on the 4 WebAssembly workers and uploads a few per frame. */
+      if (syncMode) syncMode = false;
 
       var Q = WIN.__glxC324Q;
       if (!Q) Q = WIN.__glxC324Q = { items: [], timer: 0 };
@@ -336,10 +365,10 @@
       for (var ai = 0; ai < inRange.length; ai++) {
         var itA = inRange[ai];
         var dA = Math.max(Math.abs(itA[1] - pcx), Math.abs(itA[2] - pcz));
-        if (dA <= 1) {
+        if (dA <= 1 || (c.queueWasmRebuild && c.coverTick && WIN.__loadFull && WIN.__loadFull.active && !WIN.__loadFull.done && !WIN.__loadFull.locked)) {
           clearChunkSlabs(itA[3]);
           if (c.dirty && typeof c.dirty.delete === 'function') c.dirty.delete(itA[3]);
-          try { c.mesh(ax0, piv0, itA[1], itA[2], band0); } catch (_) {}
+          try { if (c.queueWasmRebuild && c.queueWasmRebuild(ax0, piv0, itA[1], itA[2], band0)) {} else if (!qSeen[itA[3]]) { qSeen[itA[3]] = 1; Q.items.push(itA); } } catch (_) {}
         } else if (!qSeen[itA[3]]) {
           qSeen[itA[3]] = 1;
           Q.items.push(itA);
@@ -371,9 +400,14 @@
             }
             clearChunkSlabs(it[3]);
             if (c.dirty && typeof c.dirty.delete === 'function') c.dirty.delete(it[3]);
-            try { c.mesh(ax1, piv1, it[1], it[2], band1); } catch (_) {}
+            var queuedW = false;
+            try { queuedW = !!(c.queueWasmRebuild && c.queueWasmRebuild(ax1, piv1, it[1], it[2], band1)); } catch (_) {}
+            if (!queuedW) {
+              if (wasmPending()) { Q.items.unshift(it); break; }
+              try { c.mesh(ax1, piv1, it[1], it[2], band1); } catch (_) {}
+            }
             built++;
-            if (built >= 3 || (typeof performance !== 'undefined' && (performance.now() - t0) >= 12)) break;
+            if (queuedW) { if (built >= 8 || performance.now() - t0 >= 4) break; } else if (built >= 2 || (typeof performance !== 'undefined' && (performance.now() - t0) >= 4)) break;
           }
           if (Q.items.length) Q.timer = WIN.setTimeout(pumpQ, 16);
         } catch (_) { Q.timer = 0; }
@@ -528,6 +562,7 @@
     if (STAGE_BUF) {
       var si = stageIdx(x, y, z);
       if (si >= 0) STAGE_BUF[si] = v;
+      else OUT_N++;
       STAGE_KEYS.set(k, v);
       U.changed++;
       return true;
@@ -546,6 +581,7 @@
     U.building = 0;
     STAGE_BUF = null;
     STAGE_KEYS = null;
+    BASE_BUF = null;
   }
 
   function restoreAll() {
@@ -2312,6 +2348,7 @@
       job.qIdx = 0;
       STAGE_BUF = null;
       STAGE_KEYS = null;
+      BASE_BUF = null;
       initOverBuf(SX, SZ);
       job.stage = 9;
     }
@@ -2506,18 +2543,25 @@
     return y + 1;
   }
   function repairPits() {
+    /* surfY memo for this pass; a write to a column drops that column's entry */
+    var PW = U1 - U0 + 1, SC = new Int16Array(PW * (V1 - V0 + 1)).fill(-1);
+    var surfC = function (u, v) {
+      var i = (v - V0) * PW + (u - U0), s = SC[i];
+      if (s < 0) s = SC[i] = surfY(u, v);
+      return s;
+    };
+    var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     for (var pass = 0; pass < 3; pass++) {
       for (var u = U0 + 1; u < U1; u++) for (var v = V0 + 1; v < V1; v++) {
         var k = KIND[key(u, v)];
         if (k === 'b') continue;
-        var y = surfY(u, v);
+        var y = surfC(u, v);
         if (!y) continue;
         var top = getL(u, y, v);
         if (isTreeish(top)) continue;
-        var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
         var lowerThanAll = true, minN = 999;
         for (var n = 0; n < 4; n++) {
-          var ny = surfY(u + nb[n][0], v + nb[n][1]);
+          var ny = surfC(u + nb[n][0], v + nb[n][1]);
           if (ny < y + 2) lowerThanAll = false;
           if (ny < minN) minN = ny;
         }
@@ -2525,39 +2569,60 @@
         var nh = minN - 1;
         for (var yy = y + 1; yy <= nh; yy++) setL(u, yy, v, yy === nh ? (k === 'p' || k === 's' ? COBBLE : GRASS) : DIRT);
         TH[key(u, v)] = nh;
+        SC[(v - V0) * PW + (u - U0)] = -1;
       }
     }
   }
+  /* Flood fill of standable cells from spawn. Dense per-cell state; `order` keeps discovery order. */
+  var RW = U1 - U0 + 1, RD = V1 - V0 + 1, RH = 96;
+  var REACH_ST = null, REACH_VER = -1, REACH_LAST = null;
+  function reachIdx(u, y, v0) { return ((u - U0) * RD + (v0 - V0)) * RH + y; }
   function reachFromSpawn() {
-    var seen = {}, q = [];
+    /* the staged plan has not changed since the last fill: same answer */
+    if (STAGE_BUF && REACH_LAST && REACH_VER === U.changed) return REACH_LAST;
+    if (!REACH_ST) { RH = Math.max(96, H + 4); REACH_ST = new Uint8Array(RW * RD * RH); }
+    var seen = { st: REACH_ST, order: [] };
+    var st = seen.st; st.fill(0);
+    REACH_LAST = seen; REACH_VER = U.changed;
     var s0 = standable(0, 0);
     if (s0 === null) return seen;
-    seen['0,0,' + s0] = 1; q.push([0, s0, 0]);
-    var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    st[reachIdx(0, s0, 0)] = 2; seen.order.push(reachIdx(0, s0, 0));
+    var q = [0, s0, 0];
+    var du4 = [1, -1, 0, 0], dv4 = [0, 0, 1, -1];
     while (q.length) {
-      var c = q.pop();
+      var cv = q.pop(), cy = q.pop(), cu = q.pop();
       for (var n = 0; n < 4; n++) {
-        var nu = c[0] + nb[n][0], nv = c[2] + nb[n][1];
+        var nu = cu + du4[n], nv = cv + dv4[n];
         if (nu < U0 || nu > U1 || nv < V0 || nv > V1) continue;
+        var x = wx(nu, nv), z = wz(nu, nv);
         for (var dy = -1; dy <= 1; dy++) {
-          var ny = c[1] + dy;
-          var kk = nu + ',' + ny + ',' + nv;
-          if (seen[kk]) continue;
-          var x = wx(nu, nv), z = wz(nu, nv);
-          if (soft(getv(x, ny - 1, z)) || isTreeish(getv(x, ny - 1, z))) continue;
-          if (!soft(getv(x, ny, z)) || !soft(getv(x, ny + 1, z))) continue;
-          if (dy === 1 && !soft(getv(wx(c[0], c[2]), c[1] + 2, wz(c[0], c[2])))) continue;
-          seen[kk] = 1; q.push([nu, ny, nv]);
+          var ny = cy + dy;
+          if (ny < 1 || ny >= RH) continue;
+          var kk = reachIdx(nu, ny, nv);
+          var sv = st[kk];
+          if (sv) continue;
+          var under = getv(x, ny - 1, z);
+          if (soft(under) || isTreeish(under) || !soft(getv(x, ny, z)) || !soft(getv(x, ny + 1, z))) { st[kk] = 1; continue; }
+          if (dy === 1 && !soft(getv(wx(cu, cv), cy + 2, wz(cu, cv)))) continue;
+          st[kk] = 2; seen.order.push(kk); q.push(nu, ny, nv);
         }
       }
     }
     return seen;
   }
-  function reachedNear(seen, u, v, rad) {
+  function reachHas(seen, u, y, v0) {
+    if (u < U0 || u > U1 || v0 < V0 || v0 > V1 || y < 0 || y >= RH) return false;
+    return seen.st[reachIdx(u, y, v0)] === 2;
+  }
+  function reachCell(k) {
+    var y = k % RH, t = (k - y) / RH, vv = t % RD, uu = (t - vv) / RD;
+    return [uu + U0, y, vv + V0];
+  }
+  function reachedNear(seen, u, v0, rad) {
     for (var du = -rad; du <= rad; du++) for (var dv = -rad; dv <= rad; dv++) {
-      var st = standable(u + du, v + dv);
-      if (st !== null && seen[(u + du) + ',' + st + ',' + (v + dv)]) return true;
-      for (var yy = 1; yy < 88; yy++) if (seen[(u + du) + ',' + yy + ',' + (v + dv)]) return true;
+      var st = standable(u + du, v0 + dv);
+      if (st !== null && reachHas(seen, u + du, st, v0 + dv)) return true;
+      for (var yy = 1; yy < 88; yy++) if (reachHas(seen, u + du, yy, v0 + dv)) return true;
     }
     return false;
   }
@@ -2605,8 +2670,9 @@
       if (reachedNear(seen, d[0], d[1], 1)) continue;
       /* reached columns near the target, nearest first (one entry per column) */
       var colBest = {}, order = [];
-      for (var kk in seen) {
-        var p = kk.split(','), pu = +p[0], py = +p[1], pv = +p[2];
+      var ord = seen.order.map(reachCell);
+      for (var oi = 0; oi < ord.length; oi++) {
+        var p = ord[oi], pu = p[0], py = p[1], pv = p[2];
         var dd = Math.abs(pu - d[0]) + Math.abs(pv - d[1]);
         var ck = pu + ',' + pv;
         if (!colBest[ck]) { colBest[ck] = [dd, pu, py, pv]; order.push(ck); }
@@ -2616,9 +2682,9 @@
       if (!cands.length) continue;
       /* first try keeps the original choice: the first reached cell at the minimum distance */
       var best0 = null, bd = 1e9;
-      for (var kk2 in seen) {
-        var p2 = kk2.split(','), dd2 = Math.abs(+p2[0] - d[0]) + Math.abs(+p2[2] - d[1]);
-        if (dd2 < bd) { bd = dd2; best0 = [+p2[0], +p2[1], +p2[2]]; }
+      for (var oj = 0; oj < ord.length; oj++) {
+        var p2 = ord[oj], dd2 = Math.abs(p2[0] - d[0]) + Math.abs(p2[2] - d[1]);
+        if (dd2 < bd) { bd = dd2; best0 = [p2[0], p2[1], p2[2]]; }
       }
       carveAccessLink(d, best0);
       U.accessFixed = (U.accessFixed || 0) + 1;
@@ -2634,6 +2700,7 @@
         U.accessFixed++;
       }
     }
+    REACH_LAST = null; REACH_ST = null; REACH_VER = -1;
   }
 
   /* broad grand staircase straight down the keep front, filling the trench between terrace and hillside */
@@ -2698,40 +2765,45 @@
 
   /* remove blocks that are not face-connected to the ground */
   function fixFloating() {
-    var cells = [];
-    ORIG.forEach(function (rec, k) { cells.push(k); });
-    var occ = {};
     function solidAt(x, y, z) {
       var b = getv(x, y, z);
       return !!b && b !== WATER && !PLANTB[b];
     }
-    var seen = {}, q = [];
     var minY = FY - 12;
-    for (var u = U0 - 2; u <= U1 + 2; u++) for (var v = V0 - 2; v <= V1 + 2; v++) {
-      var x = wx(u, v), z = wz(u, v);
-      for (var y = 1; y <= minY; y++) {
-        if (solidAt(x, y, z)) { var kk = x + ',' + y + ',' + z; if (!seen[kk]) { seen[kk] = 1; q.push([x, y, z]); } }
+    /* dense grid over the fill region: 0 unknown, 1 not solid, 2 solid and connected to the ground */
+    var fx0 = SX + U0 - 3, fz0 = SZ + V0 - 3, FW = U1 - U0 + 7, FD = V1 - V0 + 7, FH = Math.max(90, minY + 2);
+    var G = new Uint8Array(FW * FD * FH);
+    var Q = new Int32Array(FW * FD * FH), qn = 0;
+    for (var u = U0 - 2; u <= U1 + 2; u++) for (var v0 = V0 - 2; v0 <= V1 + 2; v0++) {
+      var x = wx(u, v0), z = wz(u, v0), o = ((x - fx0) * FD + (z - fz0)) * FH;
+      /* Every solid cell at or below minY inside this rectangle is ground. Only the shell (the minY
+         layer and the outer faces) can touch unknown cells, so the interior is sealed unread. */
+      var y0s = (minY >= 1 && minY <= 87 && u > U0 - 2 && u < U1 + 2 && v0 > V0 - 2 && v0 < V1 + 2) ? minY : 1;
+      if (y0s > 1) G.fill(3, o + 1, o + y0s);
+      for (var y = y0s; y <= minY; y++) {
+        if (solidAt(x, y, z)) { G[o + y] = 2; Q[qn++] = o + y; } else G[o + y] = 1;
       }
     }
-    var D6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-    while (q.length) {
-      var c = q.pop();
+    var DX = [1, -1, 0, 0, 0, 0], DY = [0, 0, 1, -1, 0, 0], DZ = [0, 0, 0, 0, 1, -1];
+    while (qn) {
+      var c = Q[--qn], cy = c % FH, ct = (c - cy) / FH, cz = ct % FD, cx = (ct - cz) / FD;
       for (var i = 0; i < 6; i++) {
-        var nx = c[0] + D6[i][0], ny = c[1] + D6[i][1], nz = c[2] + D6[i][2];
-        if (ny < 1 || ny > 88) continue;
-        if (nx < SX + U0 - 3 || nx > SX + U1 + 3 || nz < SZ + V0 - 3 || nz > SZ + V1 + 3) continue;
-        var nk = nx + ',' + ny + ',' + nz;
-        if (seen[nk]) continue;
-        if (!solidAt(nx, ny, nz)) continue;
-        seen[nk] = 1; q.push([nx, ny, nz]);
+        var gx = cx + DX[i], gy = cy + DY[i], gz = cz + DZ[i];
+        if (gy < 1 || gy > 88 || gx < 0 || gx >= FW || gz < 0 || gz >= FD) continue;
+        var nk = (gx * FD + gz) * FH + gy;
+        if (G[nk]) continue;
+        if (!solidAt(fx0 + gx, gy, fz0 + gz)) { G[nk] = 1; continue; }
+        G[nk] = 2; Q[qn++] = nk;
       }
     }
     var removed = 0;
     for (var u2 = U0 - 3; u2 <= U1 + 3; u2++) for (var v2 = V0 - 3; v2 <= V1 + 3; v2++) {
-      var x2 = wx(u2, v2), z2 = wz(u2, v2);
+      var x2 = wx(u2, v2), z2 = wz(u2, v2), o2 = ((x2 - fx0) * FD + (z2 - fz0)) * FH;
       for (var y2 = minY + 1; y2 <= 88; y2++) {
+        /* the fill already classified this cell; the writes below only touch lower cells of this column */
+        var gk = y2 >= 1 ? G[o2 + y2] : 0;
+        if (gk === 2 || gk === 1) continue;
         if (!solidAt(x2, y2, z2)) continue;
-        if (seen[x2 + ',' + y2 + ',' + z2]) continue;
         if ((u2 < U0 || u2 > U1 || v2 < V0 || v2 > V1) && !TREEB[getv(x2, y2, z2)]) continue;
         /* try to drop support below */
         var supported = false;

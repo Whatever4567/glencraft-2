@@ -198,11 +198,18 @@
   }
   function hookRender() {
     try {
-      if (typeof renderer === 'undefined' || !renderer || !renderer.render || renderer.render._fb394) return;
+      if (typeof renderer === 'undefined' || !renderer || !renderer.render) return;
+      if (renderer.render._fb394) { renderer._fb394Installed = 1; return; }
+      /* Root lag fix: the 1 s maintenance interval re-ran this hook whenever another script had wrapped
+         renderer.render on top, which hid _fb394 and stacked a fresh duplicate wrapper every time (the mob-lag
+         governor did the same, so the two kept leap-frogging and the per-frame render chain grew without bound).
+         Once installed, this hook stays in the chain underneath later wrappers, so never install it twice. */
+      if (renderer._fb394Installed) return;
       var rr = renderer.render;
       var w = function (sc, cam) { if (typeof camera !== 'undefined' && cam === camera) tick(); return rr.apply(this, arguments); };
       w._fb394 = 1;
       renderer.render = w;
+      renderer._fb394Installed = 1;
     } catch (e) { U.err = 'render ' + e; }
   }
   hookSolid(); hookRender();
