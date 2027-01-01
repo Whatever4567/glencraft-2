@@ -17,7 +17,40 @@
   location.replace('game.html?' + rest.join('&'));
 })();
 </script>
-<style>html,body{color:#f3ead0;background:#07090d;height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#lobbySplash{z-index:10000;color:#f3ead0;background:#07090d;flex-direction:column;justify-content:center;align-items:center;gap:16px;transition:opacity .4s;display:flex;position:fixed;inset:0}#lobbySplash.out{opacity:0;pointer-events:none}#lobbySplash svg{width:36px;height:36px;animation:.9s linear infinite spin}#lobbySplash p{letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:0;font-size:13px}@keyframes spin{to{transform:rotate(360deg)}}body{box-sizing:border-box;background:#07090d;margin:0;padding:0;overflow:auto}.lobby{box-sizing:border-box;width:100%;min-height:100%;min-height:100dvh;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));flex-direction:column;justify-content:center;align-items:center;display:flex}.pickCol{flex-direction:column;justify-content:flex-start;align-items:center;gap:12px;padding:2px 0 8px;display:flex}h1{letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 12px #000;text-align:center;margin:0;font-size:clamp(22px,4vw,38px)}.row{flex-wrap:wrap;justify-content:center;align-items:stretch;gap:20px;display:flex}a.card{color:inherit;text-decoration:none}.card{appearance:none;cursor:pointer;width:clamp(150px,34vw,300px);color:inherit;font:inherit;background:#0a1018e0;border:2px solid #ffdca047;border-radius:16px;flex-direction:column;align-items:center;gap:8px;padding:16px;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex}.card img{aspect-ratio:1;object-fit:contain;background:#000;border-radius:10px;width:100%}.card b{letter-spacing:.06em;font-size:clamp(16px,2.4vw,22px)}.card small{opacity:.75;font-size:clamp(12px,1.6vw,15px)}.card:hover,.card:focus-visible,.card.focus{border-color:#e9b649;outline:none;transform:translateY(-3px)scale(1.02);box-shadow:0 8px 30px #e9b64940}.card.go{pointer-events:none;border-color:#e9b649}.card.go small:after{content:" - loading..."}.attr{opacity:.55;text-align:center;max-width:42em;font-size:12px}@media (max-width:959px),(max-aspect-ratio:4/3){.lobby{height:auto;min-height:100%;min-height:100dvh}.card{gap:6px;width:clamp(128px,40vw,180px);padding:10px}.card img{aspect-ratio:auto;width:auto;max-width:100%;height:84px}h1{font-size:clamp(18px,5vw,28px)}}@media (min-width:960px) and (min-aspect-ratio:4/3){.lobby{height:100%;height:100dvh;padding:16px;overflow:hidden}.row{align-items:center}.card img{height:auto}.card{width:clamp(150px,18vw,260px)}}</style>
+<style>
+/* Instant first paint: no external CSS, fonts, images or iframes. */
+html,body{margin:0;height:100%;background:#07090d;color:#f3ead0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#lobbySplash{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#07090d;color:#f3ead0;transition:opacity .4s ease}
+#lobbySplash.out{opacity:0;pointer-events:none}
+#lobbySplash svg{width:36px;height:36px;animation:spin .9s linear infinite}
+#lobbySplash p{margin:0;letter-spacing:.14em;text-transform:uppercase;font-size:13px;opacity:.85}
+@keyframes spin{to{transform:rotate(360deg)}}
+body{margin:0;padding:0;box-sizing:border-box;background:#07090d;overflow:auto}
+.lobby{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:100%;min-height:100dvh;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.pickCol{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:2px 0 8px}
+h1{margin:0;font-size:clamp(22px,4vw,38px);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 12px #000;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:stretch}
+a.card{text-decoration:none;color:inherit}.card{appearance:none;-webkit-appearance:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(150px,34vw,300px);padding:16px;border-radius:16px;border:2px solid rgba(255,220,160,.28);background:rgba(10,16,24,.88);color:inherit;font:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px;background:#000}
+.card b{font-size:clamp(16px,2.4vw,22px);letter-spacing:.06em}
+.card small{opacity:.75;font-size:clamp(12px,1.6vw,15px)}
+.card:hover,.card:focus-visible,.card.focus{outline:none;transform:translateY(-3px) scale(1.02);border-color:#e9b649;box-shadow:0 8px 30px rgba(233,182,73,.25)}
+.card.go{border-color:#e9b649;pointer-events:none}
+.card.go small::after{content:" - loading..."}
+.attr{opacity:.55;font-size:12px;text-align:center;max-width:42em}
+@media (max-width:959px), (max-aspect-ratio:4/3){
+  .lobby{height:auto;min-height:100%;min-height:100dvh}
+  .card{width:clamp(128px,40vw,180px);padding:10px;gap:6px}
+  .card img{aspect-ratio:auto;height:84px;width:auto;max-width:100%}
+  h1{font-size:clamp(18px,5vw,28px)}
+}
+@media (min-width:960px) and (min-aspect-ratio:4/3){
+  .lobby{height:100%;height:100dvh;overflow:hidden;padding:16px}
+  .row{align-items:center}
+  .card img{height:auto}
+  .card{width:clamp(150px,18vw,260px)}
+}
+</style>
 <link rel="icon" href="assets/ui/icon-192.png">
 </head>
 <body>

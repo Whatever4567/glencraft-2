@@ -752,7 +752,7 @@
 					const image = new Image(); // Lossy test image. Support for lossy images doesn't guarantee support for all
 					// WebP images, unfortunately.
 
-					image.src = 'assets/textures/c90cff659645a312.webp';
+					image.src = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA';
 
 					image.onload = image.onerror = function () {
 
